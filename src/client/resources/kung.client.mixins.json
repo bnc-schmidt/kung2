@@ -1,9 +1,9 @@
 {
 	"required": true,
-	"package": "beng.kung.client.mixin",
+	"package": "beng.kung.client.mixins",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ExampleClientMixin"
+		"ConnectionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
