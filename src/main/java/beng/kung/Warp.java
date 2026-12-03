@@ -52,14 +52,14 @@ public enum Warp {
 
     private String[] aliases;
 
-    Warp(String ... aliases) {
-        if(aliases.length>0) {
+    Warp(String... aliases) {
+        if (aliases.length > 0) {
             this.aliases = new String[aliases.length];
             System.arraycopy(aliases, 0, this.aliases, 0, aliases.length);
         }
     }
 
-    public String[] getAliases(){
+    public String[] getAliases() {
         return this.aliases;
     }
 }

@@ -16,7 +16,9 @@ public class ChatCommands {
                 LOGGER.info(cleanMsg);
                 cleanMsg = cleanMsg.replaceAll("§.", "");
                 LOGGER.info(cleanMsg);
-                // Filters the timestamp from Chat Patches which can be either [hh:mm:ss] or [hh:mm] at the start of a line
+                // Filters the timestamp from Chat Patches which can be either [hh:mm:ss] or
+                // [hh:mm] at
+                // the start of a line
                 cleanMsg = cleanMsg.replaceAll("^\\[\\d{1,2}:\\d{2}(:\\d{2})?]\\s*", "");
                 LOGGER.info(cleanMsg);
                 String[] parts = cleanMsg.split(": !", 2);
@@ -52,10 +54,12 @@ public class ChatCommands {
                                 LOGGER.info("No source channel found");
                                 return;
                         }
-                        String modVersion = FabricLoader.getInstance().getModContainer("kung").
-                                map(container -> container.getMetadata().getVersion().getFriendlyString()).
-                                orElse("unknown");
-                        response += "v"+modVersion+" | Currently under development, not publicly accessible";
+                        String modVersion = FabricLoader.getInstance()
+                                .getModContainer("kung")
+                                .map(container ->
+                                        container.getMetadata().getVersion().getFriendlyString())
+                                .orElse("unknown");
+                        response += "v" + modVersion + " | Currently under development, not publicly accessible";
                         KungChatter.sendMessageInChannel(response, channel);
                     }
                 }
@@ -63,6 +67,5 @@ public class ChatCommands {
                 LOGGER.error("Exception in ChatCommands", e);
             }
         });
-
     }
 }

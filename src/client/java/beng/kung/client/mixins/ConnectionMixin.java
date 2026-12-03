@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Connection.class)
 public class ConnectionMixin {
-	@Inject(at = @At("HEAD"), method = "channelRead0", remap = false)
-	private void channelRead0(ChannelHandlerContext context, Packet<?> packet, CallbackInfo info) {
-		if (packet instanceof ClientboundPingPacket) {
-			ServerTicks.onTick();
-		}
-	}
+    @Inject(at = @At("HEAD"), method = "channelRead0", remap = false)
+    private void channelRead0(ChannelHandlerContext context, Packet<?> packet, CallbackInfo info) {
+        if (packet instanceof ClientboundPingPacket) {
+            ServerTicks.onTick();
+        }
+    }
 }

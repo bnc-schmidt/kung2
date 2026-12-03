@@ -1,15 +1,14 @@
 package beng.kung.client;
 
+import java.util.*;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
-
 public class KungChatter {
-    private final static Logger LOGGER = LoggerFactory.getLogger(KungChatter.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(KungChatter.class);
 
     private static final String MOD_PREFIX = "[Kung] ";
     public static final String ALL_CHAT = "ac ";
@@ -21,6 +20,7 @@ public class KungChatter {
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
+
     private static void tick() {
         try {
             long currentTick = ServerTicks.getTicks();
@@ -40,12 +40,18 @@ public class KungChatter {
     }
 
     public static void sendMessageInChannel(String message, String channel) {
-        RESPONSE_BUFFER.add(new String[]{"command", channel + MOD_PREFIX + message});
+        RESPONSE_BUFFER.add(new String[] {"command", channel + MOD_PREFIX + message});
     }
+
     public static void sendMessage(String message) {
-        RESPONSE_BUFFER.add(new String[]{"chat", MOD_PREFIX + message});
+        RESPONSE_BUFFER.add(new String[] {"chat", MOD_PREFIX + message});
     }
+
     public static void sendSystemMessage(String message, String associatedFeature) {
-        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal("[Kung "+associatedFeature+"] "+message));
+        Minecraft.getInstance()
+                .gui
+                .hud
+                .getChat()
+                .addClientSystemMessage(Component.literal("[Kung " + associatedFeature + "] " + message));
     }
 }
