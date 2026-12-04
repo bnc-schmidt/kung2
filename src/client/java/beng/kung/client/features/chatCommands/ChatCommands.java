@@ -101,6 +101,6 @@ public class ChatCommands {
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
                 .orElse("unknown");
         response += "v" + modVersion + " | Currently under development, not publicly accessible";
-        KungChatter.sendMessageInChannel(response, channel.sendCommand + receipient);
+        KungChatter.sendMessageInChannel(response, channel, receipient);
     }
 }

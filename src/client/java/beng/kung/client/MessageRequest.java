@@ -1,12 +1,16 @@
 package beng.kung.client;
 
-public class MessageRequest {
-    private long timeRequested;
-    private String messageRequested;
+import beng.kung.client.config.Channel;
 
-    public MessageRequest(String commandRequested, long timeRequested) {
-        this.messageRequested = commandRequested;
+public class MessageRequest {
+    private String messageRequested;
+    private long timeRequested;
+    private Channel channelRequested;
+
+    public MessageRequest(String messageRequested, long timeRequested, Channel channelRequested) {
+        this.messageRequested = messageRequested;
         this.timeRequested = timeRequested;
+        this.channelRequested = channelRequested;
     }
 
     public String getMessageRequested() {
@@ -15,5 +19,9 @@ public class MessageRequest {
 
     public long getTimeRequested() {
         return timeRequested;
+    }
+
+    public Channel getChannelRequested() {
+        return channelRequested;
     }
 }
