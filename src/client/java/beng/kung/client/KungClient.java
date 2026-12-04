@@ -21,5 +21,8 @@ public class KungClient implements ClientModInitializer {
         new ChatCommands();
         KungChatter.init();
         KungCommands.init();
+        LOGGER.info(Time.getCurrentYear() + "");
+        LOGGER.info(Time.getCurrentMonth() + "");
+        LOGGER.info(Time.getCurrentDay() + "");
     }
 }
