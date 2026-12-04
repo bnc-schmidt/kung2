@@ -21,13 +21,16 @@ public class ChatCommands {
                     // [hh:mm] at
                     // the start of a line
                     cleanMsg = cleanMsg.replaceAll("^\\[\\d{1,2}:\\d{2}(:\\d{2})?]\\s*", "");
-                    String[] parts = cleanMsg.split(": !", 2);
+                    String[] parts = cleanMsg.split(":", 2);
                     if (parts.length > 1) {
-                        String source = parts[0];
-                        String cmd = parts[1];
-                        Channel channel = extractChannel(source);
-                        if (channel != null) {
-                            executeCommand(cmd, source, channel);
+                        if (parts[1].startsWith(" !")) {
+                            parts[1] = parts[1].replaceFirst(" !", "");
+                            String source = parts[0];
+                            String cmd = parts[1];
+                            Channel channel = extractChannel(source);
+                            if (channel != null) {
+                                executeCommand(cmd, source, channel);
+                            }
                         }
                     }
                 } catch (Exception e) {
