@@ -39,18 +39,18 @@ public class CommandSetting extends ToggleSetting {
         }
     }
 
-    public boolean isChannelEnabled(String channel) {
+    public boolean isChannelEnabled(Channel channel) {
         if (useGlobal.isActivated()) {
             for (Setting s : parent.getSettings()) {
                 if (s instanceof ToggleSetting && !(s instanceof CommandSetting)) {
-                    if (s.getName().equals(channel)) {
+                    if (s.getName().equals(channel.channelName)) {
                         return ((ToggleSetting) s).isActivated();
                     }
                 }
             }
         } else {
             for (ToggleSetting ts : channels) {
-                if (ts.getName().equals(channel)) {
+                if (ts.getName().equals(channel.channelName)) {
                     return ts.isActivated();
                 }
             }

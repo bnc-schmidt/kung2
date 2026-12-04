@@ -12,11 +12,6 @@ public class KungChatter {
     private static final Logger LOGGER = LoggerFactory.getLogger(KungChatter.class);
 
     private static final String MOD_PREFIX = "[Kung] ";
-    public static final String ALL_CHAT = "ac ";
-    public static final String PARTY_CHAT = "pc ";
-    public static final String GUILD_CHAT = "gc ";
-    public static final String COOP_CHAT = "cc ";
-    public static final String OFFICER_CHAT = "oc ";
     private static final Queue<String[]> RESPONSE_BUFFER = new ArrayDeque<>();
     private static long lastSentTick;
 
@@ -45,8 +40,8 @@ public class KungChatter {
         }
     }
 
-    public static void sendMessageInChannel(String message, String channel) {
-        RESPONSE_BUFFER.add(new String[] {"command", channel + MOD_PREFIX + message});
+    public static void sendMessageInChannel(String message, String channelCommand) {
+        RESPONSE_BUFFER.add(new String[] {"command", channelCommand + MOD_PREFIX + message});
     }
 
     public static void sendMessage(String message) {

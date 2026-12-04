@@ -23,9 +23,9 @@ public enum Island {
     RIFT("rift", "The Rift", "rift"),
     GLACITE_MINESHAFTS("mineshaft", "Mineshaft", "mineshaft", "shaft");
 
-    private final String internalName;
-    private final String officialName;
-    private final String[] aliases;
+    public final String internalName;
+    public final String officialName;
+    public final String[] aliases;
 
     Island(String internalName, String officialName, String... aliases) {
         this.internalName = internalName;

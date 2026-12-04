@@ -24,12 +24,12 @@ public class KungConfig {
     public static void init() {
         categories.add(new Category("Util")
                 .add(featChatCommands
-                        .add(new ToggleSetting("Party").setActivated(true))
-                        .add(new ToggleSetting("Guild").setActivated(true))
-                        .add(new ToggleSetting("All Chat"))
-                        .add(new ToggleSetting("DMs"))
-                        .add(new ToggleSetting("Co-op"))
-                        .add(new ToggleSetting("Officer"))
+                        .add(new ToggleSetting(Channel.PARTY.channelName).setActivated(true))
+                        .add(new ToggleSetting(Channel.GUILD.channelName).setActivated(true))
+                        .add(new ToggleSetting(Channel.ALL.channelName))
+                        .add(new ToggleSetting(Channel.DM.channelName))
+                        .add(new ToggleSetting(Channel.COOP.channelName))
+                        .add(new ToggleSetting(Channel.OFFICER.channelName))
                         .add(commandSettingKung.setActivated(true)))
                 .add(featCommandShortcuts));
         load();
