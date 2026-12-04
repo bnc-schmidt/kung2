@@ -11,6 +11,8 @@ import beng.kung.client.ui.TitleRow;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -76,5 +78,6 @@ public class KungMenu extends KungScreen {
     public void removed() {
         super.removed();
         KungConfig.save();
+        ClientCommands.refreshCommandCompletions();
     }
 }

@@ -2,6 +2,7 @@ package beng.kung.client;
 
 import java.util.*;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -21,6 +22,9 @@ public class KungChatter {
 
     public static void init() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerTicks.onTick();
+        });
     }
 
     private static void tick() {

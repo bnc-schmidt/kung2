@@ -15,14 +15,11 @@ public class ChatCommands {
             if (KungConfig.featChatCommands.isActivated()) {
                 try {
                     String cleanMsg = message.getString();
-                    LOGGER.info(cleanMsg);
                     cleanMsg = cleanMsg.replaceAll("§.", "");
-                    LOGGER.info(cleanMsg);
                     // Filters the timestamp from Chat Patches which can be either [hh:mm:ss] or
                     // [hh:mm] at
                     // the start of a line
                     cleanMsg = cleanMsg.replaceAll("^\\[\\d{1,2}:\\d{2}(:\\d{2})?]\\s*", "");
-                    LOGGER.info(cleanMsg);
                     String[] parts = cleanMsg.split(": !", 2);
                     if (parts.length > 1) {
                         String source = parts[0];
