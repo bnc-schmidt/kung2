@@ -12,7 +12,7 @@ public class KungChatter {
     private static final Logger LOGGER = LoggerFactory.getLogger(KungChatter.class);
 
     private static final String MOD_PREFIX = "[Kung] ";
-    private static final Queue<String[]> RESPONSE_BUFFER = new ArrayDeque<>();
+    private static final Queue<MessageRequest> RESPONSE_BUFFER = new ArrayDeque<>();
     private static long lastSentTick;
 
     public static void init() {
@@ -25,15 +25,12 @@ public class KungChatter {
     private static void tick() {
         try {
             long currentTick = ServerTicks.getTicks();
-            if (currentTick - lastSentTick >= 20) {
-                if (!RESPONSE_BUFFER.isEmpty()) {
-                    String[] nextElement = RESPONSE_BUFFER.poll();
-                    if (nextElement[0].equals("command"))
-                        Minecraft.getInstance().player.connection.sendCommand(nextElement[1]);
-                    else if (nextElement[0].equals("chat"))
-                        Minecraft.getInstance().player.connection.sendChat(nextElement[1]);
-                    lastSentTick = currentTick;
-                }
+            if (!RESPONSE_BUFFER.isEmpty()
+                    && currentTick - RESPONSE_BUFFER.peek().getTimeRequested() >= 20
+                    && currentTick - lastSentTick >= 20) {
+                MessageRequest nextElement = RESPONSE_BUFFER.poll();
+                Minecraft.getInstance().player.connection.sendCommand(nextElement.getMessageRequested());
+                lastSentTick = currentTick;
             }
         } catch (Exception e) {
             LOGGER.error("Exception while ticking in KungChatter. ", e);
@@ -41,11 +38,7 @@ public class KungChatter {
     }
 
     public static void sendMessageInChannel(String message, String channelCommand) {
-        RESPONSE_BUFFER.add(new String[] {"command", channelCommand + MOD_PREFIX + message});
-    }
-
-    public static void sendMessage(String message) {
-        RESPONSE_BUFFER.add(new String[] {"chat", MOD_PREFIX + message});
+        RESPONSE_BUFFER.add(new MessageRequest(channelCommand + MOD_PREFIX + message, ServerTicks.getTicks()));
     }
 
     public static void sendSystemMessage(String message, String associatedFeature) {
