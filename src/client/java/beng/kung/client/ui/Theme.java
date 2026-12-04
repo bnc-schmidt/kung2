@@ -13,6 +13,7 @@ public class Theme {
     public static final int TITLE_HEIGHT = 14;
     public static final int ENTRY_HEIGHT = 14;
     public static final int TEXT_PADDING = 4;
+    public static final int INDENTATION_DISTANCE = 8;
 
     private Theme() {}
 }

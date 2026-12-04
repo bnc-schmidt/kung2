@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,5 +56,31 @@ public class CommandSetting extends ToggleSetting {
             }
         }
         return false;
+    }
+
+    @Override
+    public JsonObject save() {
+        JsonObject json = super.save();
+        json.add(useGlobal.getName(), useGlobal.save());
+        for (Setting setting : channels) {
+            json.add(setting.getName(), setting.save());
+        }
+        return json;
+    }
+
+    @Override
+    public void load(JsonObject json) {
+        super.load(json);
+        if (json.has(useGlobal.getName())) {
+            useGlobal.load(json.getAsJsonObject(useGlobal.getName()));
+        }
+        if (json.size() > 2 && channels.isEmpty()) {
+            copyFromParent();
+        }
+        for (Setting setting : channels) {
+            if (json.has(setting.getName())) {
+                setting.load(json.getAsJsonObject(setting.getName()));
+            }
+        }
     }
 }

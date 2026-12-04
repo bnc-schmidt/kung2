@@ -1,5 +1,7 @@
 package beng.kung.client.config;
 
+import com.google.gson.JsonObject;
+
 public class NumberSetting extends Setting {
     protected double value = 25;
     protected double minimum = 0;
@@ -38,5 +40,19 @@ public class NumberSetting extends Setting {
 
     public void setMaximum(double maximum) {
         this.maximum = maximum;
+    }
+
+    @Override
+    public JsonObject save() {
+        JsonObject json = new JsonObject();
+        json.addProperty("val", this.value);
+        return json;
+    }
+
+    @Override
+    public void load(JsonObject json) {
+        if (json.has("val")) {
+            setValue(json.get("val").getAsDouble());
+        }
     }
 }

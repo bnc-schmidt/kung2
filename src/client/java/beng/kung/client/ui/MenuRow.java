@@ -13,16 +13,22 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 public class MenuRow extends AbstractWidget {
     Setting setting;
     Runnable onRightClick;
     Runnable onLeftClick;
     Identifier toggleOffSprite, toggleOnSprite, toggleKnobSprite;
+    int depth;
+    boolean opened = false;
 
-    public MenuRow(int x, int y, Setting setting, Runnable onRightClick, Runnable onLeftClick) {
+    public MenuRow(
+            int x, int y, Setting setting, int depth, boolean opened, Runnable onRightClick, Runnable onLeftClick) {
         super(x, y, Theme.COLUMN_WIDTH, Theme.ENTRY_HEIGHT, Component.literal(setting.getName()));
         this.setting = setting;
+        this.depth = depth;
+        this.opened = opened;
         this.onRightClick = onRightClick;
         this.onLeftClick = onLeftClick;
         toggleOnSprite = Identifier.fromNamespaceAndPath("kung", "toggle_on");
@@ -32,10 +38,9 @@ public class MenuRow extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-
         // Shorten text if it's too long to be displayed
         String name = getMessage().getString();
-        int textWidth = this.width - 2*Theme.TEXT_PADDING;
+        int textWidth = this.width - 2 * Theme.TEXT_PADDING;
         String shortenedMessage = Minecraft.getInstance().font.plainSubstrByWidth(name, textWidth);
 
         // Calculate text height and yOffset for vertical centering
@@ -67,25 +72,77 @@ public class MenuRow extends AbstractWidget {
                 case ToggleSetting toggle:
                     int toggleWidth = 16;
                     int toggleHeight = 8;
-                    int toggleKnobWidth = 6;
-                    int padding = (height-toggleHeight)/2;
-                    int toggleStartX = getX()+width-toggleWidth-padding;
-                    int toggleStartY = getY()+padding;
+                    int knobDiameter = 6;
+                    int padding = (height - toggleHeight) / 2;
+                    int toggleStartX = getX() + width - toggleWidth - padding;
+                    int toggleStartY = getY() + padding;
+                    int knobLeftX = toggleStartX + 1;
+                    int knobRightX = toggleStartX + toggleWidth - knobDiameter - 1;
+                    int knobY = toggleStartY + 1;
+                    long timeDifference = Util.getMillis() - toggle.getTimestamp();
+                    int animationTime = 100;
+
+                    // knob animation
+                    int knobX;
+                    float progress = Math.min(1, timeDifference / ((float) animationTime));
+                    progress = progress * progress * (3 - 2 * progress);
+                    int distance = (toggleWidth - knobDiameter - 2);
+                    if (toggle.isActivated()) knobX = Math.round(knobLeftX + distance * progress);
+                    else knobX = Math.round(knobRightX - distance * progress);
+
+                    // drawing the toggle without knob
+                    graphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED,
+                            toggleOffSprite,
+                            toggleStartX,
+                            toggleStartY,
+                            toggleWidth,
+                            toggleHeight);
+                    // scissor makes the background slide along with the knob
                     if (toggle.isActivated()) {
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, toggleOnSprite, toggleStartX, toggleStartY, toggleWidth, toggleHeight);
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, toggleKnobSprite, toggleStartX+toggleWidth-toggleKnobWidth-1, toggleStartY+1, toggleKnobWidth, toggleKnobWidth);
+                        graphics.enableScissor(
+                                toggleStartX,
+                                toggleStartY,
+                                Math.round(toggleStartX + toggleWidth * progress),
+                                toggleStartY + toggleHeight);
                     } else {
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, toggleOffSprite, toggleStartX, toggleStartY, toggleWidth, toggleHeight);
-                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, toggleKnobSprite, toggleStartX+1, toggleStartY+1, toggleKnobWidth, toggleKnobWidth);
+                        graphics.enableScissor(
+                                toggleStartX,
+                                toggleStartY,
+                                Math.round(toggleStartX + toggleWidth * (1 - progress)),
+                                toggleStartY + toggleHeight);
                     }
+                    graphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED,
+                            toggleOnSprite,
+                            toggleStartX,
+                            toggleStartY,
+                            toggleWidth,
+                            toggleHeight);
+                    graphics.disableScissor();
+
+                    graphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED, toggleKnobSprite, knobX, knobY, knobDiameter, knobDiameter);
                     break;
                 default:
                     break;
             }
+            if (!setting.getChildren().isEmpty()) {
+                String arrow = opened ? "▼" : "▶";
+                graphics.text(
+                        Minecraft.getInstance().font,
+                        arrow,
+                        getX() + Theme.TEXT_PADDING + depth * Theme.INDENTATION_DISTANCE,
+                        verticalCenteredHeight,
+                        Theme.COLOR_TEXT_SETTING);
+            }
             graphics.text(
                     Minecraft.getInstance().font,
                     shortenedMessage,
-                    getX() + Theme.TEXT_PADDING,
+                    getX()
+                            + Theme.TEXT_PADDING
+                            + depth * Theme.INDENTATION_DISTANCE
+                            + (setting.getChildren().isEmpty() ? 0 : Theme.INDENTATION_DISTANCE),
                     verticalCenteredHeight,
                     Theme.COLOR_TEXT_SETTING);
         }
@@ -109,7 +166,8 @@ public class MenuRow extends AbstractWidget {
                 toggleSetting.toggle();
             }
             onLeftClick.run();
-        } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+        } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
+                && !setting.getChildren().isEmpty()) {
             onRightClick.run();
         }
     }

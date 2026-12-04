@@ -1,6 +1,7 @@
 package beng.kung.client.features.chatShortcuts;
 
 import beng.kung.Warp;
+import beng.kung.client.config.KungConfig;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.HashMap;
@@ -17,12 +18,15 @@ public class ChatShortcuts {
 
         ClientCommandRegistrationCallback.EVENT.register(((dispatcher, buildContext) -> {
             for (Map.Entry<String, String> entry : shortcuts.entrySet()) {
-                dispatcher.register(ClientCommands.literal(entry.getKey()).executes(context -> {
-                    Minecraft.getInstance().player.connection.sendCommand(entry.getValue());
-                    return Command.SINGLE_SUCCESS;
-                }));
+                dispatcher.register(ClientCommands.literal(entry.getKey())
+                        .requires(requirement -> KungConfig.featCommandShortcuts.isActivated())
+                        .executes(context -> {
+                            Minecraft.getInstance().player.connection.sendCommand(entry.getValue());
+                            return Command.SINGLE_SUCCESS;
+                        }));
             }
             dispatcher.register(ClientCommands.literal("cc")
+                    .requires(requirement -> KungConfig.featCommandShortcuts.isActivated())
                     .executes(context -> {
                         Minecraft.getInstance().player.connection.sendCommand("chat coop");
                         return Command.SINGLE_SUCCESS;

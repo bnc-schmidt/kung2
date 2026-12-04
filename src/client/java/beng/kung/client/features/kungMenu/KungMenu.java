@@ -38,30 +38,43 @@ public class KungMenu extends KungScreen {
             List<Feature> features = cat.getFeatures();
             for (Feature feat : features) {
                 // display features and settings
-                yOffset = addEntry(xOffset, yOffset, feat);
+                yOffset = addEntry(xOffset, yOffset, feat, -1);
             }
             xOffset += Theme.COLUMN_WIDTH + Theme.COLUMN_SPACING;
         }
     }
 
-    private int addEntry(int x, int y, Setting entry) {
-        addRenderableWidget(new MenuRow(x, y, entry, () -> {
-            if (openedSettings.contains(entry)) {
-                openedSettings.remove(entry);
-            } else {
-                openedSettings.add(entry);
-            }
-            rebuildWidgets();
-        }, () -> {
-            rebuildWidgets();
-        }));
+    private int addEntry(int x, int y, Setting entry, int depth) {
+        addRenderableWidget(new MenuRow(
+                x,
+                y,
+                entry,
+                depth,
+                openedSettings.contains(entry),
+                () -> {
+                    if (openedSettings.contains(entry)) {
+                        openedSettings.remove(entry);
+                    } else {
+                        openedSettings.add(entry);
+                    }
+                    rebuildWidgets();
+                },
+                () -> {
+                    rebuildWidgets();
+                }));
         y += Theme.ENTRY_HEIGHT;
         if (openedSettings.contains(entry)) {
             List<Setting> subEntries = entry.getChildren();
             for (Setting subEntry : subEntries) {
-                y = addEntry(x, y, subEntry);
+                y = addEntry(x, y, subEntry, depth + 1);
             }
         }
         return y;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        KungConfig.save();
     }
 }

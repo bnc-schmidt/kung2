@@ -14,6 +14,8 @@ public class KungChatter {
     public static final String ALL_CHAT = "ac ";
     public static final String PARTY_CHAT = "pc ";
     public static final String GUILD_CHAT = "gc ";
+    public static final String COOP_CHAT = "cc ";
+    public static final String OFFICER_CHAT = "oc ";
     private static final Queue<String[]> RESPONSE_BUFFER = new ArrayDeque<>();
     private static long lastSentTick;
 

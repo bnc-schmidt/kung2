@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import com.google.gson.JsonObject;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,4 +34,8 @@ public abstract class Setting {
     public List<Setting> getChildren() {
         return List.of();
     }
+
+    public abstract JsonObject save();
+
+    public abstract void load(JsonObject json);
 }

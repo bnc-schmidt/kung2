@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,14 @@ public class GroupSetting extends Setting {
     public GroupSetting(String name) {
         super(name);
     }
+
+    @Override
+    public JsonObject save() {
+        return null;
+    }
+
+    @Override
+    public void load(JsonObject json) {}
 
     public List<Setting> getSubSettings() {
         return subSettings;
