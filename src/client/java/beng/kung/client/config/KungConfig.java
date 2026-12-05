@@ -19,6 +19,14 @@ public class KungConfig {
 
     public static final Feature featChatCommands = new Feature("Chat Commands");
     public static final CommandSetting commandSettingKung = new CommandSetting("!kung");
+    public static final GroupSetting groupSettingYearlyEvents = new GroupSetting("Yearly Events");
+    public static final CommandSetting commandSettingYOTP = new CommandSetting("YOTP");
+    public static final CommandSetting commandSettingYOTS = new CommandSetting("YOTS");
+    public static final CommandSetting commandSettingYOTW = new CommandSetting("YOTW");
+    public static final GroupSetting groupSettingSpecialMayors = new GroupSetting("Special Mayors");
+    public static final CommandSetting commandSettingJerry = new CommandSetting("Jerry");
+    public static final CommandSetting commandSettingDerpy = new CommandSetting("Derpy");
+    public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
 
     public static void init() {
@@ -30,7 +38,17 @@ public class KungConfig {
                         .add(new ToggleSetting(Channel.DM.channelName))
                         .add(new ToggleSetting(Channel.COOP.channelName))
                         .add(new ToggleSetting(Channel.OFFICER.channelName))
-                        .add(commandSettingKung.setActivated(true)))
+                        .add(commandSettingKung.setActivated(true))
+                        .add(groupSettingYearlyEvents
+                                .add(commandSettingYOTP.setActivated(true))
+                                .add(commandSettingYOTW.setActivated(true))
+                                .add(commandSettingYOTS.setActivated(true))
+                                .setActivated(true))
+                        .add(groupSettingSpecialMayors
+                                .add(commandSettingJerry.setActivated(true))
+                                .add(commandSettingDerpy.setActivated(true))
+                                .add(commandSettingScorp.setActivated(true))
+                                .setActivated(true)))
                 .add(featCommandShortcuts));
         load();
     }

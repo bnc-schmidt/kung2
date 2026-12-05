@@ -1,12 +1,12 @@
 package beng.kung.client.config;
 
 public enum Channel {
-    ALL("All Chat", "ac ", 20),
-    PARTY("Party", "pc ", 1),
-    COOP("Co-op", "cc ", 20),
-    GUILD("Guild", "gc ", 20),
-    DM("DMs", "msg ", 20),
-    OFFICER("Officer", "oc ", 20);
+    ALL("All Chat", "ac ", 10),
+    PARTY("Party", "pc ", 2),
+    COOP("Co-op", "cc ", 10),
+    GUILD("Guild", "gc ", 10),
+    DM("DMs", "msg ", 10),
+    OFFICER("Officer", "oc ", 10);
 
     public final String channelName;
     public final String sendCommand;

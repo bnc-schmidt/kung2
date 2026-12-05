@@ -2,6 +2,7 @@ package beng.kung.client;
 
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.chatCommands.ChatCommands;
+import beng.kung.client.features.chatCommands.Time;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +24,6 @@ public class KungClient implements ClientModInitializer {
         KungCommands.init();
         LOGGER.info(Time.getCurrentYear() + "");
         LOGGER.info(Time.getCurrentMonth() + "");
-        LOGGER.info(Time.getCurrentDay() + "");
+        LOGGER.info(Time.getCurrentDayOfMonth() + "");
     }
 }

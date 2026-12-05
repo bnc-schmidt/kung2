@@ -33,7 +33,7 @@ public class CommandSetting extends ToggleSetting {
     public void copyFromParent() {
         List<Setting> parentSettings = parent.getSettings();
         for (Setting s : parentSettings) {
-            if (s instanceof ToggleSetting && !(s instanceof CommandSetting)) {
+            if (s instanceof ToggleSetting && !(s instanceof CommandSetting) && !(s instanceof GroupSetting)) {
                 channels.add(((ToggleSetting) s).copy());
             }
         }

@@ -54,11 +54,47 @@ public class ChatCommands {
                 }
                 break;
             case "yotp":
+                if (KungConfig.groupSettingYearlyEvents.isActivated()
+                        && KungConfig.commandSettingYOTP.isActivated()
+                        && KungConfig.commandSettingYOTP.isChannelEnabled(channel)) {
+                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTP);
+                }
+                break;
             case "yotw":
+                if (KungConfig.groupSettingYearlyEvents.isActivated()
+                        && KungConfig.commandSettingYOTW.isActivated()
+                        && KungConfig.commandSettingYOTW.isChannelEnabled(channel)) {
+                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTW);
+                }
+                break;
             case "yots":
+                if (KungConfig.groupSettingYearlyEvents.isActivated()
+                        && KungConfig.commandSettingYOTS.isActivated()
+                        && KungConfig.commandSettingYOTS.isChannelEnabled(channel)) {
+                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTS);
+                }
+                break;
             case "jerry":
+                if (KungConfig.groupSettingSpecialMayors.isActivated()
+                        && KungConfig.commandSettingJerry.isActivated()
+                        && KungConfig.commandSettingJerry.isChannelEnabled(channel)) {
+                    specialMayorCommand(channel, receipient, SpecialEvent.JERRY);
+                }
+                break;
             case "derpy":
+                if (KungConfig.groupSettingSpecialMayors.isActivated()
+                        && KungConfig.commandSettingDerpy.isActivated()
+                        && KungConfig.commandSettingDerpy.isChannelEnabled(channel)) {
+                    specialMayorCommand(channel, receipient, SpecialEvent.DERPY);
+                }
+                break;
             case "scorp":
+                if (KungConfig.groupSettingSpecialMayors.isActivated()
+                        && KungConfig.commandSettingScorp.isActivated()
+                        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
+                    specialMayorCommand(channel, receipient, SpecialEvent.SCORP);
+                }
+                break;
         }
     }
 
@@ -94,13 +130,53 @@ public class ChatCommands {
         }
     }
 
-    public void kungVersionCommand(Channel channel, String receipient) {
+    public void kungVersionCommand(Channel channel, String recipient) {
         String response = "";
         String modVersion = FabricLoader.getInstance()
                 .getModContainer("kung")
                 .map(container -> container.getMetadata().getVersion().getFriendlyString())
                 .orElse("unknown");
         response += "v" + modVersion + " | Currently under development, not publicly accessible";
-        KungChatter.sendMessageInChannel(response, channel, receipient);
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void yearlyEventCommand(Channel channel, String recipient, SpecialEvent yearlyEvent) {
+        String response = "";
+        int day = Time.getCurrentDayOfYear();
+        int yearsUntil = Math.floorMod(
+                yearlyEvent.moduloRest - (Time.getCurrentYear() % yearlyEvent.moduloValue), yearlyEvent.moduloValue);
+        int skyblockDaysUntil = yearsUntil * 372 - day;
+        int daysUntil = (int) (skyblockDaysUntil * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440);
+        if (skyblockDaysUntil < 0) {
+            response += yearlyEvent.name + " is active right now. "
+                    + ((372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440) + " days ("
+                    + (372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES + "min) left!";
+        } else {
+            response += yearlyEvent.name + " is not active. Starts in " + daysUntil + " days.";
+        }
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void specialMayorCommand(Channel channel, String recipient, SpecialEvent specialMayor) {
+        String response = "";
+        int day = Time.getCurrentDayOfYear();
+        int year = Time.getCurrentYear();
+        if (day < specialMayor.startingDay) {
+            day += 372;
+            year--;
+        }
+        day -= specialMayor.startingDay - 1;
+        int yearsUntil =
+                Math.floorMod(specialMayor.moduloRest - (year % specialMayor.moduloValue), specialMayor.moduloValue);
+        int skyblockDaysUntil = yearsUntil * 372 - day;
+        int daysUntil = (int) (skyblockDaysUntil * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440);
+        if (skyblockDaysUntil < 0) {
+            response += specialMayor.name + " is in office right now. "
+                    + ((372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440) + " days ("
+                    + (372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES + "min) left!";
+        } else {
+            response += specialMayor.name + " is not in office. They go into office in " + daysUntil + " days.";
+        }
+        KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 }
