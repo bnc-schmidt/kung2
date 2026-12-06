@@ -21,5 +21,6 @@ public class KungClient implements ClientModInitializer {
         new ChatCommands();
         KungChatter.init();
         KungCommands.init();
+        ServerSession.signIn();
     }
 }
