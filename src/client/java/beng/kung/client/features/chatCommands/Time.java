@@ -1,48 +1,51 @@
 package beng.kung.client.features.chatCommands;
 
+import java.time.Duration;
+import java.time.Instant;
+
 public class Time {
-    public static final long SKYBLOCK_START_MILLIS = 1560275700000L;
-    public static final long SKYBLOCK_START_SECONDS = 1560275700L;
+    public static final Instant SKYBLOCK_START = Instant.ofEpochMilli(1560275700000L);
 
-    public static final long SKYBLOCK_YEAR_DURATION_MILLIS = 446400000;
-    public static final long SKYBLOCK_YEAR_DURATION_SECONDS = 446400;
-    public static final long SKYBLOCK_YEAR_DURATION_MINUTES = 7440;
-    public static final long SKYBLOCK_YEAR_DURATION_HOURS = 124;
-
-    public static final long SKYBLOCK_MONTH_DURATION_MILLIS = 37200000;
-    public static final long SKYBLOCK_MONTH_DURATION_SECONDS = 37200;
-    public static final long SKYBLOCK_MONTH_DURATION_MINUTES = 620;
-
-    public static final long SKYBLOCK_DAY_DURATION_MILLIS = 1200000;
-    public static final long SKYBLOCK_DAY_DURATION_SECONDS = 1200;
-    public static final long SKYBLOCK_DAY_DURATION_MINUTES = 20;
+    public static final Duration SKYBLOCK_YEAR = Duration.ofMillis(446400000);
+    public static final Duration SKYBLOCK_MONTH = Duration.ofMillis(37200000);
+    public static final Duration SKYBLOCK_DAY = Duration.ofMillis(1200000);
 
     public static int getCurrentYear() {
-        return (int) ((System.currentTimeMillis() - SKYBLOCK_START_MILLIS) / SKYBLOCK_YEAR_DURATION_MILLIS) + 1;
+        return (int) (Duration.between(SKYBLOCK_START, Instant.now()).dividedBy(SKYBLOCK_YEAR)) + 1;
     }
 
     public static int getCurrentMonth() {
-        float fractionInMonths = getFractionOfCurrentYear() * 12;
-        return (int) (fractionInMonths) + 1;
-    }
-
-    public static int getCurrentDayOfMonth() {
-        float fractionInDays = getFractionOfCurrentYear() * 372;
-        fractionInDays %= 31;
-        return (int) (fractionInDays) + 1;
+        return (int) (getDurationSinceSkyblock().dividedBy(SKYBLOCK_MONTH)) % 12 + 1;
     }
 
     public static int getCurrentDayOfYear() {
-        float fractionInDays = getFractionOfCurrentYear() * 372;
-        return (int) (fractionInDays) + 1;
+        return (int) (getDurationSinceSkyblock().dividedBy(SKYBLOCK_DAY)) % 372 + 1;
     }
 
-    private static long getSecondsSinceSkyblock() {
-        return (System.currentTimeMillis() - SKYBLOCK_START_MILLIS) / 1000;
+    public static int getCurrentDayOfMonth() {
+        return (int) (getDurationSinceSkyblock().dividedBy(SKYBLOCK_DAY)) % 31 + 1;
     }
 
-    private static float getFractionOfCurrentYear() {
-        long fractionOfCurrentYear = (getSecondsSinceSkyblock() % SKYBLOCK_YEAR_DURATION_SECONDS);
-        return (float) fractionOfCurrentYear / SKYBLOCK_YEAR_DURATION_SECONDS;
+    private static Duration getDurationSinceSkyblock() {
+        return Duration.between(SKYBLOCK_START, Instant.now());
+    }
+
+    public static Instant getInstantFromYear(int year) {
+        return SKYBLOCK_START.plus(SKYBLOCK_YEAR.multipliedBy(year - 1));
+    }
+
+    public static String getTimeUntil(Instant end) {
+        Duration timeLeft = Duration.between(Instant.now(), end);
+        if (timeLeft.toDays() > 10) {
+            return timeLeft.toDays() + "d";
+        } else if (timeLeft.toDays() > 0) {
+            return timeLeft.toDays() + "d" + timeLeft.toHoursPart() + "h";
+        } else if (timeLeft.toHours() > 0) {
+            return timeLeft.toHours() + "h" + timeLeft.toMinutesPart() + "m";
+        } else if (timeLeft.toMinutes() > 0) {
+            return timeLeft.toMinutes() + "m";
+        } else {
+            return "<1m";
+        }
     }
 }

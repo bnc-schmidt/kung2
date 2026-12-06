@@ -14,10 +14,10 @@ public enum SpecialEvent {
     public final int moduloRest;
     public final int startingDay;
 
-    SpecialEvent(String s, int i, int ii, int iii) {
-        name = s;
-        moduloValue = i;
-        moduloRest = ii;
-        startingDay = iii;
+    SpecialEvent(String event, int modVal, int modRest, int startDay) {
+        name = event;
+        moduloValue = modVal;
+        moduloRest = modRest;
+        startingDay = startDay;
     }
 }

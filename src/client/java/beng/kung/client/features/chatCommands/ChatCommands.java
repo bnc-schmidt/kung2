@@ -3,6 +3,7 @@ package beng.kung.client.features.chatCommands;
 import beng.kung.client.KungChatter;
 import beng.kung.client.config.Channel;
 import beng.kung.client.config.KungConfig;
+import java.time.Instant;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
@@ -57,42 +58,42 @@ public class ChatCommands {
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTP.isActivated()
                         && KungConfig.commandSettingYOTP.isChannelEnabled(channel)) {
-                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTP);
+                    specialEventCommand(channel, receipient, SpecialEvent.YOTP);
                 }
                 break;
             case "yotw":
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTW.isActivated()
                         && KungConfig.commandSettingYOTW.isChannelEnabled(channel)) {
-                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTW);
+                    specialEventCommand(channel, receipient, SpecialEvent.YOTW);
                 }
                 break;
             case "yots":
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTS.isActivated()
                         && KungConfig.commandSettingYOTS.isChannelEnabled(channel)) {
-                    yearlyEventCommand(channel, receipient, SpecialEvent.YOTS);
+                    specialEventCommand(channel, receipient, SpecialEvent.YOTS);
                 }
                 break;
             case "jerry":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingJerry.isActivated()
                         && KungConfig.commandSettingJerry.isChannelEnabled(channel)) {
-                    specialMayorCommand(channel, receipient, SpecialEvent.JERRY);
+                    specialEventCommand(channel, receipient, SpecialEvent.JERRY);
                 }
                 break;
             case "derpy":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingDerpy.isActivated()
                         && KungConfig.commandSettingDerpy.isChannelEnabled(channel)) {
-                    specialMayorCommand(channel, receipient, SpecialEvent.DERPY);
+                    specialEventCommand(channel, receipient, SpecialEvent.DERPY);
                 }
                 break;
             case "scorp":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingScorp.isActivated()
                         && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
-                    specialMayorCommand(channel, receipient, SpecialEvent.SCORP);
+                    specialEventCommand(channel, receipient, SpecialEvent.SCORP);
                 }
                 break;
         }
@@ -140,42 +141,22 @@ public class ChatCommands {
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
-    public void yearlyEventCommand(Channel channel, String recipient, SpecialEvent yearlyEvent) {
+    public void specialEventCommand(Channel channel, String recipient, SpecialEvent specialEvent) {
         String response = "";
-        int day = Time.getCurrentDayOfYear();
+        int lastYear = Time.getCurrentYear() - 1;
         int yearsUntil = Math.floorMod(
-                yearlyEvent.moduloRest - (Time.getCurrentYear() % yearlyEvent.moduloValue), yearlyEvent.moduloValue);
-        int skyblockDaysUntil = yearsUntil * 372 - day;
-        int daysUntil = (int) (skyblockDaysUntil * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440);
-        if (skyblockDaysUntil < 0) {
-            response += yearlyEvent.name + " is active right now. "
-                    + ((372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440) + " days ("
-                    + (372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES + "min) left!";
-        } else {
-            response += yearlyEvent.name + " is not active. Starts in " + daysUntil + " days.";
+                specialEvent.moduloRest - (lastYear % specialEvent.moduloValue), specialEvent.moduloValue);
+        if (yearsUntil == 0 && Time.getCurrentDayOfYear() >= specialEvent.startingDay) {
+            yearsUntil = specialEvent.moduloValue;
         }
-        KungChatter.sendMessageInChannel(response, channel, recipient);
-    }
-
-    public void specialMayorCommand(Channel channel, String recipient, SpecialEvent specialMayor) {
-        String response = "";
-        int day = Time.getCurrentDayOfYear();
-        int year = Time.getCurrentYear();
-        if (day < specialMayor.startingDay) {
-            day += 372;
-            year--;
-        }
-        day -= specialMayor.startingDay - 1;
-        int yearsUntil =
-                Math.floorMod(specialMayor.moduloRest - (year % specialMayor.moduloValue), specialMayor.moduloValue);
-        int skyblockDaysUntil = yearsUntil * 372 - day;
-        int daysUntil = (int) (skyblockDaysUntil * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440);
-        if (skyblockDaysUntil < 0) {
-            response += specialMayor.name + " is in office right now. "
-                    + ((372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES / 1440) + " days ("
-                    + (372 - day) * Time.SKYBLOCK_DAY_DURATION_MINUTES + "min) left!";
+        int targetYear = lastYear + yearsUntil;
+        Instant startOfTargetYear =
+                Time.getInstantFromYear(targetYear).plus(Time.SKYBLOCK_DAY.multipliedBy(specialEvent.startingDay - 1));
+        Instant endOfTargetYear = startOfTargetYear.plus(Time.SKYBLOCK_YEAR);
+        if (Instant.now().isAfter(startOfTargetYear)) {
+            response += specialEvent.name + " is active right now. " + Time.getTimeUntil(endOfTargetYear) + " left!";
         } else {
-            response += specialMayor.name + " is not in office. They go into office in " + daysUntil + " days.";
+            response += specialEvent.name + " is not active. Starts in " + Time.getTimeUntil(startOfTargetYear) + ".";
         }
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
