@@ -4,6 +4,7 @@ import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,6 @@ public class KungClient implements ClientModInitializer {
         new ChatCommands();
         KungChatter.init();
         KungCommands.init();
-        ServerSession.signIn();
+        CompletableFuture.runAsync(ServerSession::signIn, ServerSession.EXECUTOR);
     }
 }

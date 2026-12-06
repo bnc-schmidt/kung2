@@ -10,6 +10,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import org.slf4j.Logger;
@@ -17,6 +19,12 @@ import org.slf4j.LoggerFactory;
 
 public class ServerSession {
     public static final Logger LOGGER = LoggerFactory.getLogger(ServerSession.class);
+
+    public static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "Kung-Network");
+        thread.setDaemon(true);
+        return thread;
+    });
     private static volatile String token;
     private static volatile Instant sessionEnd;
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
@@ -47,6 +55,13 @@ public class ServerSession {
     }
 
     public static String getToken() {
+        if (sessionEnd == null || token == null) {
+            signIn();
+        } else if (Duration.between(Instant.now(), sessionEnd.minus(Duration.ofMinutes(5)))
+                        .getSeconds()
+                <= 0) {
+            signIn();
+        }
         return token;
     }
 
@@ -116,5 +131,33 @@ public class ServerSession {
             LOGGER.error("Exception when trying to log in to KungServer", e);
             return;
         }
+    }
+
+    public static String get(String path) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + path))
+                .header("Authorization", "Bearer " + getToken())
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .timeout(Duration.ofSeconds(10))
+                .build();
+        if (getToken() == null) {
+            return null;
+        }
+        try {
+            HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            switch (response.statusCode()) {
+                case 200:
+                    return response.body();
+                case 401:
+                    token = null;
+                    return get(path);
+                default:
+                    LOGGER.error("HttpResponse status code " + response.statusCode()
+                            + " when reading KungServer respone to \"" + path + "\"");
+            }
+        } catch (Exception e) {
+            LOGGER.error("Exception when reading KungServer respone to \"" + path + "\"");
+        }
+        return null;
     }
 }
