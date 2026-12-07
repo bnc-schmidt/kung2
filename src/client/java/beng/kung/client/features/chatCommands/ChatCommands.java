@@ -3,9 +3,15 @@ package beng.kung.client.features.chatCommands;
 import beng.kung.client.KungChatter;
 import beng.kung.client.config.Channel;
 import beng.kung.client.config.KungConfig;
+import beng.kung.client.player.ProfileData;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,58 +48,122 @@ public class ChatCommands {
     }
 
     public void executeCommand(String command, String source, Channel channel) {
-        String receipient = "";
+        String recipient = "";
+        String[] commandAndArguments = command.trim().split("\\s+", 2);
+        String keyword = commandAndArguments[0].toLowerCase(Locale.ROOT);
+        Pattern levelKeywordPattern = Pattern.compile("^([a-z]+)(\\d+)$");
+        String target = null;
+        String[] flags = null;
+
+        if (commandAndArguments.length > 1) {
+            flags = commandAndArguments[1].split("\\s+-");
+            if (!commandAndArguments[1].startsWith("-")) {
+                target = flags[0];
+                flags = Arrays.copyOfRange(flags, 1, flags.length);
+            } else {
+                flags[0] = flags[0].replaceFirst("-", "");
+            }
+        }
         if (channel == Channel.DM) {
             String[] parts = source.split(" ");
-            receipient = parts[parts.length - 1] + " ";
+            recipient = parts[parts.length - 1] + " ";
         }
-        switch (command) {
+        if (target == null) {
+            String[] leftOfColon = source.split(" ");
+            target = leftOfColon[leftOfColon.length - 1];
+            if (target.startsWith("[")) {
+                target = leftOfColon[leftOfColon.length - 2];
+            }
+        }
+
+        Matcher match = levelKeywordPattern.matcher(keyword);
+        if (match.matches()) {
+            switch (match.group(1)) {
+                case "ca":
+                    classAverageCommand(channel, recipient, Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "c":
+                    cataCommand(channel, recipient, Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "archer":
+                case "arch":
+                case "a":
+                    classLevelCommand(channel, recipient, "arch", Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "berserker":
+                case "bers":
+                case "b":
+                    classLevelCommand(channel, recipient, "bers", Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "healer":
+                case "heal":
+                case "h":
+                    classLevelCommand(channel, recipient, "heal", Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "m":
+                    if (Integer.parseInt(match.group(2)) <= 7) {
+                        return;
+                    }
+                case "mage":
+                    classLevelCommand(channel, recipient, "mage", Integer.parseInt(match.group(2)), target, flags);
+                    break;
+                case "t":
+                    if (Integer.parseInt(match.group(2)) <= 5) {
+                        return;
+                    }
+                case "tank":
+                    classLevelCommand(channel, recipient, "tank", Integer.parseInt(match.group(2)), target, flags);
+                    break;
+            }
+        }
+
+        switch (keyword) {
             case "kung":
                 if (KungConfig.commandSettingKung.isActivated()
                         && KungConfig.commandSettingKung.isChannelEnabled(channel)) {
-                    kungVersionCommand(channel, receipient);
+                    kungVersionCommand(channel, recipient);
                 }
                 break;
             case "yotp":
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTP.isActivated()
                         && KungConfig.commandSettingYOTP.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.YOTP);
+                    specialEventCommand(channel, recipient, SpecialEvent.YOTP);
                 }
                 break;
             case "yotw":
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTW.isActivated()
                         && KungConfig.commandSettingYOTW.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.YOTW);
+                    specialEventCommand(channel, recipient, SpecialEvent.YOTW);
                 }
                 break;
             case "yots":
                 if (KungConfig.groupSettingYearlyEvents.isActivated()
                         && KungConfig.commandSettingYOTS.isActivated()
                         && KungConfig.commandSettingYOTS.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.YOTS);
+                    specialEventCommand(channel, recipient, SpecialEvent.YOTS);
                 }
                 break;
             case "jerry":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingJerry.isActivated()
                         && KungConfig.commandSettingJerry.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.JERRY);
+                    specialEventCommand(channel, recipient, SpecialEvent.JERRY);
                 }
                 break;
             case "derpy":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingDerpy.isActivated()
                         && KungConfig.commandSettingDerpy.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.DERPY);
+                    specialEventCommand(channel, recipient, SpecialEvent.DERPY);
                 }
                 break;
             case "scorp":
                 if (KungConfig.groupSettingSpecialMayors.isActivated()
                         && KungConfig.commandSettingScorp.isActivated()
                         && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, receipient, SpecialEvent.SCORP);
+                    specialEventCommand(channel, recipient, SpecialEvent.SCORP);
                 }
                 break;
         }
@@ -158,6 +228,37 @@ public class ChatCommands {
         } else {
             response += specialEvent.name + " is not active. Starts in " + Time.getTimeUntil(startOfTargetYear) + ".";
         }
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void classAverageCommand(Channel channel, String recipient, int level, String target, String[] args) {
+        String response = "";
+        if (target == null) {
+            target = Minecraft.getInstance().player.getName().getString();
+        }
+        String UUID = ProfileData.getUUID(target);
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void cataCommand(Channel channel, String recipient, int level, String target, String[] args) {
+        String response = "";
+        if (target != null) {}
+
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void classLevelCommand(
+            Channel channel, String recipient, String className, int level, String target, String[] args) {
+        String response = "";
+        if (target != null) {}
+
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    public void bestiaryCommand(Channel channel, String recipient, String target, String[] args) {
+        String response = "";
+        if (target != null) {}
+
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 }

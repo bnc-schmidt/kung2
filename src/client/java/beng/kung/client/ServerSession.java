@@ -5,13 +5,10 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import org.slf4j.Logger;
@@ -20,14 +17,8 @@ import org.slf4j.LoggerFactory;
 public class ServerSession {
     public static final Logger LOGGER = LoggerFactory.getLogger(ServerSession.class);
 
-    public static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "Kung-Network");
-        thread.setDaemon(true);
-        return thread;
-    });
     private static volatile String token;
     private static volatile Instant sessionEnd;
-    private static final HttpClient CLIENT = HttpClient.newHttpClient();
     private static final String BASE_URL = "https://kung.bengcoding.org";
 
     public static void signIn() {
@@ -72,7 +63,7 @@ public class ServerSession {
                 .timeout(Duration.ofSeconds(10))
                 .build();
         try {
-            HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = KungClient.CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 throw new IOException(response.statusCode() + "");
             }
@@ -102,7 +93,7 @@ public class ServerSession {
                 .timeout(Duration.ofSeconds(10))
                 .build();
         try {
-            HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = KungClient.CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             switch (response.statusCode()) {
                 case 200:
                     // gut
@@ -137,14 +128,14 @@ public class ServerSession {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + path))
                 .header("Authorization", "Bearer " + getToken())
-                .POST(HttpRequest.BodyPublishers.noBody())
+                .GET()
                 .timeout(Duration.ofSeconds(10))
                 .build();
         if (getToken() == null) {
             return null;
         }
         try {
-            HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = KungClient.CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             switch (response.statusCode()) {
                 case 200:
                     return response.body();

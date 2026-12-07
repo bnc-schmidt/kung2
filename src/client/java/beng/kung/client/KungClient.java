@@ -4,7 +4,10 @@ import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
+import java.net.http.HttpClient;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +15,13 @@ import org.slf4j.LoggerFactory;
 public class KungClient implements ClientModInitializer {
     public static final String MOD_ID = "kung";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "Kung-Network");
+        thread.setDaemon(true);
+        return thread;
+    });
+    public static final HttpClient CLIENT = HttpClient.newHttpClient();
 
     private int clientTicks;
 
@@ -22,6 +32,6 @@ public class KungClient implements ClientModInitializer {
         new ChatCommands();
         KungChatter.init();
         KungCommands.init();
-        CompletableFuture.runAsync(ServerSession::signIn, ServerSession.EXECUTOR);
+        CompletableFuture.runAsync(ServerSession::signIn, KungClient.EXECUTOR);
     }
 }
