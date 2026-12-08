@@ -1,12 +1,16 @@
 package beng.kung.client.features.chatCommands;
 
 import beng.kung.client.KungChatter;
+import beng.kung.client.KungClient;
 import beng.kung.client.config.Channel;
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.player.ProfileData;
+import com.google.gson.JsonObject;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -36,7 +40,9 @@ public class ChatCommands {
                             String cmd = parts[1];
                             Channel channel = extractChannel(source);
                             if (channel != null) {
-                                executeCommand(cmd, source, channel);
+                                KungClient.EXECUTOR.execute(() -> {
+                                    executeCommand(cmd, source, channel);
+                                });
                             }
                         }
                     }
@@ -49,20 +55,25 @@ public class ChatCommands {
 
     public void executeCommand(String command, String source, Channel channel) {
         String recipient = "";
+        // command: ca50 araqz -m6 -tomato
         String[] commandAndArguments = command.trim().split("\\s+", 2);
+        // commandAndArguments: {ca50, araqz -m6 -tomato}
         String keyword = commandAndArguments[0].toLowerCase(Locale.ROOT);
+        // keyword: ca50
         Pattern levelKeywordPattern = Pattern.compile("^([a-z]+)(\\d+)$");
         String target = null;
-        String[] flags = null;
+        Map<String, String> flags = Map.of();
 
         if (commandAndArguments.length > 1) {
-            flags = commandAndArguments[1].split("\\s+-");
+            String[] flagArray = commandAndArguments[1].split("\\s+-");
+            // flagArray: {araqz, m6, tomato}
             if (!commandAndArguments[1].startsWith("-")) {
-                target = flags[0];
-                flags = Arrays.copyOfRange(flags, 1, flags.length);
+                target = flagArray[0];
+                flagArray = Arrays.copyOfRange(flagArray, 1, flagArray.length);
             } else {
-                flags[0] = flags[0].replaceFirst("-", "");
+                flagArray[0] = flagArray[0].replaceFirst("-", "");
             }
+            flags = extractValidFlags(flagArray);
         }
         if (channel == Channel.DM) {
             String[] parts = source.split(" ");
@@ -77,7 +88,9 @@ public class ChatCommands {
         }
 
         Matcher match = levelKeywordPattern.matcher(keyword);
-        if (match.matches()) {
+        if (match.matches()
+                && KungConfig.commandSettingCata.isActivated()
+                && KungConfig.commandSettingCata.isChannelEnabled(channel)) {
             switch (match.group(1)) {
                 case "ca":
                     classAverageCommand(channel, recipient, Integer.parseInt(match.group(2)), target, flags);
@@ -88,17 +101,17 @@ public class ChatCommands {
                 case "archer":
                 case "arch":
                 case "a":
-                    classLevelCommand(channel, recipient, "arch", Integer.parseInt(match.group(2)), target, flags);
+                    classLevelCommand(channel, recipient, "archer", Integer.parseInt(match.group(2)), target, flags);
                     break;
-                case "berserker":
+                case "berserk":
                 case "bers":
                 case "b":
-                    classLevelCommand(channel, recipient, "bers", Integer.parseInt(match.group(2)), target, flags);
+                    classLevelCommand(channel, recipient, "berserk", Integer.parseInt(match.group(2)), target, flags);
                     break;
                 case "healer":
                 case "heal":
                 case "h":
-                    classLevelCommand(channel, recipient, "heal", Integer.parseInt(match.group(2)), target, flags);
+                    classLevelCommand(channel, recipient, "healer", Integer.parseInt(match.group(2)), target, flags);
                     break;
                 case "m":
                     if (Integer.parseInt(match.group(2)) <= 7) {
@@ -160,13 +173,45 @@ public class ChatCommands {
                 }
                 break;
             case "scorp":
-                if (KungConfig.groupSettingSpecialMayors.isActivated()
-                        && KungConfig.commandSettingScorp.isActivated()
-                        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
-                    specialEventCommand(channel, recipient, SpecialEvent.SCORP);
-                }
+                // SCORPIUS IS NO LONGER A CANDIDATE
+                KungChatter.sendMessageInChannel(
+                        "Scorpius is no longer a special mayor candidate!", channel, recipient);
+                // if (KungConfig.groupSettingSpecialMayors.isActivated()
+                //        && KungConfig.commandSettingScorp.isActivated()
+                //        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
+                //    specialEventCommand(channel, recipient, SpecialEvent.SCORP);
+                // }
                 break;
         }
+    }
+
+    private Map<String, String> extractValidFlags(String[] flagArray) {
+        Map<String, String> flags = new java.util.HashMap<>(Map.of());
+        for (String flag : flagArray) {
+            flag = flag.toLowerCase(Locale.ROOT);
+            if (flag.matches("f[1-7]|m[1-7]")) {
+                flags.put("floor", flag);
+                continue;
+            } else if (flag.equals("e") || flag.equals("entrance") || flag.equals("f0")) {
+                flags.put("floor", "f0");
+                continue;
+            }
+            if (ProfileData.PROFILE_NAMES.contains(flag)) {
+                flags.put("profile", flag);
+            }
+            if (Set.of("arch", "a", "archer").contains(flag)) {
+                flags.put("single_class", "archer");
+            } else if (Set.of("bers", "b", "berserk").contains(flag)) {
+                flags.put("single_class", "berserk");
+            } else if (Set.of("mage", "m").contains(flag)) {
+                flags.put("single_class", "mage");
+            } else if (Set.of("tank", "t").contains(flag)) {
+                flags.put("single_class", "tank");
+            } else if (Set.of("heal", "h", "healer").contains(flag)) {
+                flags.put("single_class", "healer");
+            }
+        }
+        return flags;
     }
 
     public Channel extractChannel(String source) {
@@ -231,27 +276,144 @@ public class ChatCommands {
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
-    public void classAverageCommand(Channel channel, String recipient, int level, String target, String[] args) {
+    public void classAverageCommand(
+            Channel channel, String recipient, int level, String target, Map<String, String> flags) {
         String response = "";
         if (target == null) {
             target = Minecraft.getInstance().player.getName().getString();
         }
         String UUID = ProfileData.getUUID(target);
+        if (UUID == null) {
+            response += "Couldn't find player " + target;
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        if (profile == null) {
+            response += target + " has no profile with that name";
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        String floor = flags.getOrDefault("floor", "m7");
+        double archRuns = ProfileData.runsNeededForClassLevel(profile, "archer", level, floor);
+        double bersRuns = ProfileData.runsNeededForClassLevel(profile, "berserk", level, floor);
+        double mageRuns = ProfileData.runsNeededForClassLevel(profile, "mage", level, floor);
+        double tankRuns = ProfileData.runsNeededForClassLevel(profile, "tank", level, floor);
+        double healRuns = ProfileData.runsNeededForClassLevel(profile, "healer", level, floor);
+        double[] runs = {archRuns, bersRuns, mageRuns, tankRuns, healRuns};
+        Arrays.sort(runs);
+        int k = 0;
+        double summedRuns = 0;
+
+        String onlyClass = flags.getOrDefault("single_class", null);
+        if (onlyClass == null) {
+            for (double d : runs) {
+                if (d > 0) k++;
+                summedRuns += d;
+            }
+            for (double d : runs) {
+                if (4 * d < (4 * summedRuns / (3 + k)) && d > 0) {
+                    summedRuns -= d;
+                    k--;
+                }
+            }
+            archRuns = Math.ceil(Math.max(0, (4 * archRuns - (4 * summedRuns / (3 + k)))) / 3);
+            bersRuns = Math.ceil(Math.max(0, (4 * bersRuns - (4 * summedRuns / (3 + k)))) / 3);
+            mageRuns = Math.ceil(Math.max(0, (4 * mageRuns - (4 * summedRuns / (3 + k)))) / 3);
+            tankRuns = Math.ceil(Math.max(0, (4 * tankRuns - (4 * summedRuns / (3 + k)))) / 3);
+            healRuns = Math.ceil(Math.max(0, (4 * healRuns - (4 * summedRuns / (3 + k)))) / 3);
+            summedRuns = archRuns + bersRuns + mageRuns + tankRuns + healRuns;
+
+            response += target + " needs " + (int) summedRuns + " " + floor + " runs for ca" + level + " ("
+                    + (int) archRuns + " A | " + (int) bersRuns + " B | "
+                    + (int) mageRuns + " M | " + (int) tankRuns + " T | "
+                    + (int) healRuns + " H)";
+        } else {
+            double runsTotal = 0;
+            switch (onlyClass) {
+                case "archer":
+                    runsTotal = Math.max(
+                            archRuns, Math.max(Math.max(bersRuns, mageRuns), Math.max(tankRuns, healRuns)) * 4);
+                    response += "Archer";
+                    break;
+                case "berserk":
+                    runsTotal = Math.max(
+                            bersRuns, Math.max(Math.max(archRuns, mageRuns), Math.max(tankRuns, healRuns)) * 4);
+                    response += "Berserk";
+                    break;
+                case "mage":
+                    runsTotal = Math.max(
+                            mageRuns, Math.max(Math.max(bersRuns, archRuns), Math.max(tankRuns, healRuns)) * 4);
+                    response += "Mage";
+                    break;
+                case "tank":
+                    runsTotal = Math.max(
+                            tankRuns, Math.max(Math.max(bersRuns, mageRuns), Math.max(archRuns, healRuns)) * 4);
+                    response += "Tank";
+                    break;
+                case "healer":
+                    runsTotal = Math.max(
+                            healRuns, Math.max(Math.max(bersRuns, mageRuns), Math.max(tankRuns, archRuns)) * 4);
+                    response += "Healer";
+                    break;
+            }
+            response = target + " needs " + (int) Math.ceil(runsTotal) + " " + floor + " with only " + response
+                    + " for ca" + level;
+        }
+
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
-    public void cataCommand(Channel channel, String recipient, int level, String target, String[] args) {
+    public void cataCommand(Channel channel, String recipient, int level, String target, Map<String, String> flags) {
         String response = "";
-        if (target != null) {}
-
+        if (target == null) {
+            target = Minecraft.getInstance().player.getName().getString();
+        }
+        String UUID = ProfileData.getUUID(target);
+        if (UUID == null) {
+            response += "Couldn't find player " + target;
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        if (profile == null) {
+            response += target + " has no profile with that name";
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        String floor = flags.getOrDefault("floor", "m7");
+        double runs = ProfileData.runsNeededForClassLevel(profile, "catacombs", level, floor);
+        response += target + " needs " + (int) Math.ceil(runs) + " " + floor + " runs for c" + level;
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
     public void classLevelCommand(
-            Channel channel, String recipient, String className, int level, String target, String[] args) {
+            Channel channel, String recipient, String className, int level, String target, Map<String, String> flags) {
         String response = "";
-        if (target != null) {}
-
+        if (target == null) {
+            target = Minecraft.getInstance().player.getName().getString();
+        }
+        String UUID = ProfileData.getUUID(target);
+        if (UUID == null) {
+            response += "Couldn't find player " + target;
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        if (profile == null) {
+            response += target + " has no profile with that name";
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        String floor = flags.getOrDefault("floor", "m7");
+        double runs = ProfileData.runsNeededForClassLevel(profile, className, level, floor);
+        response += target + " needs " + runs + " " + floor + " runs for "
+                + ((className.equals("archer"))
+                        ? "Arch"
+                        : (className.equals("berserk"))
+                                ? "Bers"
+                                : (className.equals("healer")) ? "Heal" : (className.equals("mage")) ? "Mage" : "Tank")
+                + " " + level;
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
