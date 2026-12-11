@@ -19,6 +19,7 @@ public class KungConfig {
 
     public static final Feature featChatCommands = new Feature("Chat Commands");
     public static final CommandSetting commandSettingKung = new CommandSetting("!kung");
+    public static final CommandSetting commandSettingBestiary = new CommandSetting("!be");
     public static final CommandSetting commandSettingCata = new CommandSetting("Cata");
     public static final GroupSetting groupSettingYearlyEvents = new GroupSetting("Yearly Events");
     public static final CommandSetting commandSettingYOTP = new CommandSetting("YOTP");
@@ -40,6 +41,7 @@ public class KungConfig {
                         .add(new ToggleSetting(Channel.COOP.channelName))
                         .add(new ToggleSetting(Channel.OFFICER.channelName))
                         .add(commandSettingKung.setActivated(true))
+                        .add(commandSettingBestiary.setActivated(true))
                         .add(commandSettingCata.setActivated(true))
                         .add(groupSettingYearlyEvents
                                 .add(commandSettingYOTP.setActivated(true))

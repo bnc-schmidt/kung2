@@ -40,6 +40,7 @@ public class ProfileData {
             "tomato",
             "watermelon",
             "zucchini");
+    public static JsonObject bestiaryData;
 
     public static String getUUID(String player) {
         try {
@@ -49,15 +50,13 @@ public class ProfileData {
                     .timeout(Duration.ofSeconds(10))
                     .build();
             HttpResponse<String> response = KungClient.CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
-            switch (response.statusCode()) {
-                case 200:
-                    return JsonParser.parseString(response.body())
-                            .getAsJsonObject()
-                            .get("id")
-                            .getAsString();
-                default:
-                    LOGGER.error(
-                            "HttpResponse status code " + response.statusCode() + " when fetching UUID of " + player);
+            if (response.statusCode() == 200) {
+                return JsonParser.parseString(response.body())
+                        .getAsJsonObject()
+                        .get("id")
+                        .getAsString();
+            } else {
+                LOGGER.error("HttpResponse status code " + response.statusCode() + " when fetching UUID of " + player);
             }
         } catch (Exception e) {
             LOGGER.error("Exception when fetching UUID of " + player, e);
@@ -67,9 +66,7 @@ public class ProfileData {
 
     /**
      *
-     * @param UUID
      * @param profileName {@code empty String} returns selected profile
-     * @return
      */
     public static JsonObject getProfile(String UUID, String profileName) {
         String profiles = ServerSession.get("/hypixel/profiles?uuid=" + UUID);
@@ -80,7 +77,7 @@ public class ProfileData {
                 JsonParser.parseString(profiles).getAsJsonObject().getAsJsonArray("profiles");
         for (JsonElement profile : profileArray) {
             JsonObject selectedProfile = profile.getAsJsonObject();
-            if (profileName.equals("")) {
+            if (profileName.isEmpty()) {
                 if (selectedProfile.get("selected").getAsBoolean()) {
                     return selectedProfile
                             .get("members")
@@ -120,7 +117,7 @@ public class ProfileData {
         try {
             CompoundTag root = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.unlimitedHeap());
 
-            ListTag itemList = root.getListOrEmpty("i");
+            ListTag itemList = root.getListOrEmpty("targetIndex");
             if (itemList.isEmpty()) {
                 return List.of();
             }
@@ -187,24 +184,15 @@ public class ProfileData {
         }
 
         // Essence perk
-        JsonElement perkLevel = null;
-        switch (className) {
-            case "archer":
-                perkLevel = getValueFromProfile(profileObject, "player_data.perks.toxophilite");
-                break;
-            case "berserk":
-                perkLevel = getValueFromProfile(profileObject, "player_data.perks.unbridled_rage");
-                break;
-            case "healer":
-                perkLevel = getValueFromProfile(profileObject, "player_data.perks.heart_of_gold");
-                break;
-            case "mage":
-                perkLevel = getValueFromProfile(profileObject, "player_data.perks.cold_efficiency");
-                break;
-            case "tank":
-                perkLevel = getValueFromProfile(profileObject, "player_data.perks.diamond_in_the_rough");
-                break;
-        }
+        JsonElement perkLevel =
+                switch (className) {
+                    case "archer" -> getValueFromProfile(profileObject, "player_data.perks.toxophilite");
+                    case "berserk" -> getValueFromProfile(profileObject, "player_data.perks.unbridled_rage");
+                    case "healer" -> getValueFromProfile(profileObject, "player_data.perks.heart_of_gold");
+                    case "mage" -> getValueFromProfile(profileObject, "player_data.perks.cold_efficiency");
+                    case "tank" -> getValueFromProfile(profileObject, "player_data.perks.diamond_in_the_rough");
+                    default -> null;
+                };
         if (perkLevel != null) {
             modifiers += perkLevel.getAsInt() * 0.02;
         }
@@ -242,56 +230,201 @@ public class ProfileData {
             }
         }
 
-        switch (floor) {
-            case "f0":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[0] * modifiers);
-                break;
-            case "f1":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[1] * modifiers);
-                break;
-            case "f2":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[2] * modifiers);
-                break;
-            case "f3":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[3] * modifiers);
-                break;
-            case "f4":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[4] * modifiers);
-                break;
-            case "f5":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[5] * modifiers);
-                break;
-            case "f6":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[6] * modifiers);
-                break;
-            case "f7":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[7] * modifiers);
-                break;
-            case "m1":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[8] * modifiers);
-                break;
-            case "m2":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[9] * modifiers);
-                break;
-            case "m3":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[10] * modifiers);
-                break;
-            case "m4":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[11] * modifiers);
-                break;
-            case "m5":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[12] * modifiers);
-                break;
-            case "m6":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[13] * modifiers);
-                break;
-            case "m7":
-                runsNeeded = xpLeft / (Dungeons.BASE_EXP_PER_RUN[14] * modifiers);
-                break;
-            default:
-                runsNeeded = -1;
-                break;
-        }
+        runsNeeded = switch (floor) {
+            case "f0" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[0] * modifiers);
+            case "f1" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[1] * modifiers);
+            case "f2" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[2] * modifiers);
+            case "f3" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[3] * modifiers);
+            case "f4" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[4] * modifiers);
+            case "f5" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[5] * modifiers);
+            case "f6" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[6] * modifiers);
+            case "f7" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[7] * modifiers);
+            case "m1" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[8] * modifiers);
+            case "m2" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[9] * modifiers);
+            case "m3" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[10] * modifiers);
+            case "m4" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[11] * modifiers);
+            case "m5" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[12] * modifiers);
+            case "m6" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[13] * modifiers);
+            case "m7" -> xpLeft / (Dungeons.BASE_EXP_PER_RUN[14] * modifiers);
+            default -> -1;
+        };
         return runsNeeded;
+    }
+
+    public static String getBestiaryProgress(JsonObject profileObject, String bestiaryQuery) {
+        JsonElement bestiaryKills = getValueFromProfile(profileObject, "bestiary.kills");
+
+        if (bestiaryData == null) {
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(
+                                URI.create(
+                                        "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/bestiary.json"))
+                        .GET()
+                        .timeout(Duration.ofSeconds(10))
+                        .build();
+                bestiaryData = JsonParser.parseString(KungClient.CLIENT
+                                .send(request, HttpResponse.BodyHandlers.ofString())
+                                .body())
+                        .getAsJsonObject();
+            } catch (Exception e) {
+                LOGGER.error("Exception when trying to fetch bestiary data", e);
+                return "Bestiary data unavailable";
+            }
+        }
+
+        List<JsonObject> allMobs = new ArrayList<>();
+        for (String island : bestiaryData.keySet()) {
+            JsonObject islObj = bestiaryData.get(island).getAsJsonObject();
+            if (islObj.has("name")) {
+                if (islObj.get("name").getAsString().equals("Private Island")) {
+                    continue;
+                }
+                JsonArray mobs;
+                if (islObj.has("mobs")) {
+                    mobs = islObj.get("mobs").getAsJsonArray();
+                    for (JsonElement mob : mobs) {
+                        allMobs.add(mob.getAsJsonObject());
+                    }
+                } else if (islObj.has("hasSubcategories")
+                        && islObj.get("hasSubcategories").getAsBoolean()) {
+                    for (String s : islObj.keySet()) {
+                        if (islObj.get(s) instanceof JsonObject subcategory
+                                && subcategory.getAsJsonObject().has("mobs")) {
+                            mobs = subcategory.get("mobs").getAsJsonArray();
+                            for (JsonElement mob : mobs) {
+                                allMobs.add(mob.getAsJsonObject());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        List<JsonObject> matchingMobs = new ArrayList<>(dings(allMobs, bestiaryQuery));
+
+        StringBuilder response = new StringBuilder();
+        if (matchingMobs.size() > 5) {
+            response = new StringBuilder(
+                    matchingMobs.size() + " mobs found matching \"" + bestiaryQuery + "\", be more specific");
+        } else if (matchingMobs.size() > 1) {
+            response.append("Found following mobs: ");
+            for (JsonObject mob : matchingMobs) {
+                response.append(removeColorCodes(mob.get("name").getAsString())).append(", ");
+            }
+            response.append("be more specific");
+        } else if (matchingMobs.isEmpty()) {
+            response.append("No mobs matching \"").append(bestiaryQuery).append("\" found");
+        } else {
+            int totalKills = 0;
+            JsonObject mob = matchingMobs.getFirst().getAsJsonObject();
+            String bracketType = null;
+            if (mob.has("bracketType")) {
+                bracketType = mob.get("bracketType").getAsString();
+            }
+            for (JsonElement mobVariant : mob.get("mobs").getAsJsonArray()) {
+                if (bestiaryKills != null) {
+                    JsonElement jse = bestiaryKills.getAsJsonObject().get(mobVariant.getAsString());
+                    if (jse != null) {
+                        totalKills += jse.getAsInt();
+                    }
+                }
+            }
+            int currentTier = 0;
+            int killsForNextBracket = 0;
+            int killsToMax = 0;
+            if (mob.has("bracket")) {
+                int bracket = mob.get("bracket").getAsInt();
+                int cap = mob.get("cap").getAsInt();
+
+                JsonArray bracketThresholds;
+                if (bracketType != null && bracketType.equals("CRITTERS")) {
+                    bracketThresholds = bestiaryData
+                            .get("bracketSets")
+                            .getAsJsonObject()
+                            .get("CRITTERS")
+                            .getAsJsonObject()
+                            .get(bracket + "")
+                            .getAsJsonArray();
+                } else {
+                    bracketThresholds = bestiaryData
+                            .get("brackets")
+                            .getAsJsonObject()
+                            .get(bracket + "")
+                            .getAsJsonArray();
+                }
+
+                for (JsonElement i : bracketThresholds) {
+                    if (i.getAsInt() <= totalKills) {
+                        currentTier++;
+                    } else {
+                        killsForNextBracket = i.getAsInt() - totalKills;
+                        break;
+                    }
+                }
+                killsToMax = cap - totalKills;
+
+                response.append(" | ")
+                        .append(removeColorCodes(
+                                matchingMobs.getFirst().get("name").getAsString()))
+                        .append(": ")
+                        .append(String.format(Locale.US, "%,d", totalKills))
+                        .append(" kills");
+                if (killsToMax > 0) {
+                    response.append(" | Lvl ")
+                            .append(currentTier)
+                            .append(" | ")
+                            .append(String.format(Locale.US, "%,d", killsForNextBracket))
+                            .append(" to next | ")
+                            .append(String.format(Locale.US, "%,d", killsToMax))
+                            .append(" to max");
+                }
+            }
+        }
+
+        return response.toString();
+    }
+
+    private static List<JsonObject> dings(List<JsonObject> mobs, String search) {
+        List<JsonObject> list = new ArrayList<>();
+        search = cleanUpString(search);
+        for (JsonObject mob : mobs) {
+            String mobName = cleanUpString(mob.get("name").getAsString());
+            if (mobName.equals(search)) {
+                return List.of(mob);
+            }
+            if (namesMatch(search, mobName)) {
+                list.add(mob);
+            }
+        }
+        return list;
+    }
+
+    private static String cleanUpString(String s) {
+        return removeColorCodes(s).replace("'", "").replace("-", " ").toLowerCase(Locale.ROOT);
+    }
+
+    private static String removeColorCodes(String s) {
+        return s.replaceAll("§.", "");
+    }
+
+    private static boolean namesMatch(String search, String target) {
+        String[] splitSearch = search.split("\\s+");
+        String[] splitTarget = target.split("\\s+");
+
+        int searchIndex = 0;
+        // Fixes search index
+        // Iterates over Target Name
+        // If all search words have been found, the names match
+        // If you exit the loop and the search index has not yet reached the end
+        // Search and Target dont match
+        for (String s : splitTarget) {
+            if (s.startsWith(splitSearch[searchIndex])) {
+                searchIndex++;
+                if (searchIndex == splitSearch.length) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

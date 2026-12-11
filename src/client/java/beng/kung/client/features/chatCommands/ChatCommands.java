@@ -7,10 +7,7 @@ import beng.kung.client.config.KungConfig;
 import beng.kung.client.player.ProfileData;
 import com.google.gson.JsonObject;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -62,7 +59,7 @@ public class ChatCommands {
         // keyword: ca50
         Pattern levelKeywordPattern = Pattern.compile("^([a-z]+)(\\d+)$");
         String target = null;
-        Map<String, String> flags = Map.of();
+        Map<String, String> flags = new HashMap<>();
 
         if (commandAndArguments.length > 1) {
             String[] flagArray = commandAndArguments[1].split("\\s+-");
@@ -74,6 +71,13 @@ public class ChatCommands {
                 flagArray[0] = flagArray[0].replaceFirst("-", "");
             }
             flags = extractValidFlags(flagArray);
+            String[] leftOfColon = source.split(" ");
+            String sender = leftOfColon[leftOfColon.length - 1];
+            if (sender.startsWith("[")) {
+                flags.putIfAbsent("player_name", leftOfColon[leftOfColon.length - 2]);
+            } else {
+                flags.putIfAbsent("player_name", sender);
+            }
         }
         if (channel == Channel.DM) {
             String[] parts = source.split(" ");
@@ -182,6 +186,12 @@ public class ChatCommands {
                 //    specialEventCommand(channel, recipient, SpecialEvent.SCORP);
                 // }
                 break;
+            case "be":
+            case "bestiary":
+                if (KungConfig.commandSettingBestiary.isActivated()
+                        && KungConfig.commandSettingBestiary.isChannelEnabled(channel)) {
+                    bestiaryCommand(channel, recipient, target, flags);
+                }
         }
     }
 
@@ -191,15 +201,11 @@ public class ChatCommands {
             flag = flag.toLowerCase(Locale.ROOT);
             if (flag.matches("f[1-7]|m[1-7]")) {
                 flags.put("floor", flag);
-                continue;
             } else if (flag.equals("e") || flag.equals("entrance") || flag.equals("f0")) {
                 flags.put("floor", "f0");
-                continue;
-            }
-            if (ProfileData.PROFILE_NAMES.contains(flag)) {
+            } else if (ProfileData.PROFILE_NAMES.contains(flag)) {
                 flags.put("profile", flag);
-            }
-            if (Set.of("arch", "a", "archer").contains(flag)) {
+            } else if (Set.of("arch", "a", "archer").contains(flag)) {
                 flags.put("single_class", "archer");
             } else if (Set.of("bers", "b", "berserk").contains(flag)) {
                 flags.put("single_class", "berserk");
@@ -209,6 +215,8 @@ public class ChatCommands {
                 flags.put("single_class", "tank");
             } else if (Set.of("heal", "h", "healer").contains(flag)) {
                 flags.put("single_class", "healer");
+            } else {
+                flags.put("player_name", flag);
             }
         }
         return flags;
@@ -417,9 +425,23 @@ public class ChatCommands {
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
 
-    public void bestiaryCommand(Channel channel, String recipient, String target, String[] args) {
+    public void bestiaryCommand(Channel channel, String recipient, String target, Map<String, String> flags) {
         String response = "";
-        if (target != null) {}
+        String UUID = ProfileData.getUUID(flags.get("player_name"));
+        if (UUID == null) {
+            response += "Couldn't find player " + flags.get("player_name");
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        if (profile == null) {
+            response += flags.get("player_name") + " has no profile with that name";
+            KungChatter.sendMessageInChannel(response, channel, recipient);
+            return;
+        }
+        if (target != null) {
+            response += flags.get("player_name") + ProfileData.getBestiaryProgress(profile, target);
+        }
 
         KungChatter.sendMessageInChannel(response, channel, recipient);
     }
