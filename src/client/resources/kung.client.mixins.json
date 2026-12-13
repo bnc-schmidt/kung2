@@ -3,7 +3,10 @@
 	"package": "beng.kung.client.mixins",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ConnectionMixin"
+		"ConnectionMixin",
+		"HudMixin",
+		"ChatComponentMixin",
+		"MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

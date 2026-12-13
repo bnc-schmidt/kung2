@@ -1,7 +1,7 @@
 package beng.kung.client.features.kungCommands;
 
 import beng.kung.client.features.greenhousePlanner.GreenhousePlanner;
-import beng.kung.client.features.kungMenu.KungMenu;
+import beng.kung.client.ui.KungMenu;
 import com.mojang.brigadier.Command;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;

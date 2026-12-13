@@ -1,22 +1,18 @@
-package beng.kung.client.features.kungMenu;
+package beng.kung.client.ui;
 
-import beng.kung.client.config.Category;
-import beng.kung.client.config.Feature;
-import beng.kung.client.config.KungConfig;
-import beng.kung.client.config.Setting;
-import beng.kung.client.ui.KungScreen;
-import beng.kung.client.ui.MenuRow;
-import beng.kung.client.ui.Theme;
-import beng.kung.client.ui.TitleRow;
+import beng.kung.client.config.*;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 public class KungMenu extends KungScreen {
     private Set<Setting> openedSettings = new HashSet<>();
+    private KeybindSetting waitingOnKeypress = null;
 
     public KungMenu(Component title) {
         super(title);
@@ -61,8 +57,12 @@ public class KungMenu extends KungScreen {
                     rebuildWidgets();
                 },
                 () -> {
+                    if (entry instanceof KeybindSetting keybindSetting) {
+                        waitingOnKeypress = keybindSetting;
+                    }
                     rebuildWidgets();
-                }));
+                },
+                waitingOnKeypress != null && entry == waitingOnKeypress));
         y += Theme.ENTRY_HEIGHT;
         if (openedSettings.contains(entry)) {
             List<Setting> subEntries = entry.getChildren();
@@ -71,6 +71,21 @@ public class KungMenu extends KungScreen {
             }
         }
         return y;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (waitingOnKeypress != null) {
+            if (keyEvent.isEscape()) {
+                waitingOnKeypress.changeKeybind(InputConstants.UNKNOWN);
+            } else {
+                waitingOnKeypress.changeKeybind(InputConstants.getKey(keyEvent));
+            }
+            waitingOnKeypress = null;
+            rebuildWidgets();
+            return true;
+        }
+        return super.keyPressed(keyEvent);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import beng.kung.client.features.peekChat.PeekChat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -30,6 +31,7 @@ public class KungConfig {
     public static final CommandSetting commandSettingDerpy = new CommandSetting("Derpy");
     public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
+    public static final Feature featPeekChat = new Feature("Peek Chat");
 
     public static void init() {
         categories.add(new Category("Util")
@@ -53,7 +55,10 @@ public class KungConfig {
                                 .add(commandSettingDerpy.setActivated(true))
                                 .add(commandSettingScorp.setActivated(true))
                                 .setActivated(true)))
-                .add(featCommandShortcuts));
+                .add(featCommandShortcuts)
+                .add(featPeekChat
+                        .add(new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME))
+                        .add(new NumberSetting("Scroll distance", 1, 1, 20))));
         load();
     }
 

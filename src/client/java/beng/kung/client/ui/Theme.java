@@ -14,6 +14,7 @@ public class Theme {
     public static final int ENTRY_HEIGHT = 14;
     public static final int TEXT_PADDING = 4;
     public static final int INDENTATION_DISTANCE = 8;
+    public static final int FONT_SIZE_FEATURES = 7;
 
     private Theme() {}
 }

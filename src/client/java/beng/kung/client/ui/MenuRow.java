@@ -1,13 +1,12 @@
 package beng.kung.client.ui;
 
-import beng.kung.client.config.Feature;
-import beng.kung.client.config.Setting;
-import beng.kung.client.config.ToggleSetting;
+import beng.kung.client.config.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -22,9 +21,17 @@ public class MenuRow extends AbstractWidget {
     Identifier toggleOffSprite, toggleOnSprite, toggleKnobSprite;
     int depth;
     boolean opened = false;
+    boolean isWaitingForKeypress = false;
 
     public MenuRow(
-            int x, int y, Setting setting, int depth, boolean opened, Runnable onRightClick, Runnable onLeftClick) {
+            int x,
+            int y,
+            Setting setting,
+            int depth,
+            boolean opened,
+            Runnable onRightClick,
+            Runnable onLeftClick,
+            boolean isWaitingForKeypress) {
         super(x, y, Theme.COLUMN_WIDTH, Theme.ENTRY_HEIGHT, Component.literal(setting.getName()));
         this.setting = setting;
         this.depth = depth;
@@ -34,18 +41,18 @@ public class MenuRow extends AbstractWidget {
         toggleOnSprite = Identifier.fromNamespaceAndPath("kung", "toggle_on");
         toggleOffSprite = Identifier.fromNamespaceAndPath("kung", "toggle_off");
         toggleKnobSprite = Identifier.fromNamespaceAndPath("kung", "toggle_knob");
+        this.isWaitingForKeypress = isWaitingForKeypress;
     }
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // Shorten text if it's too long to be displayed
         String name = getMessage().getString();
-        int textWidth = this.width - 2 * Theme.TEXT_PADDING;
+        int textWidth = Math.round((this.width - 2 * Theme.TEXT_PADDING) / KungText.factor);
         String shortenedMessage = Minecraft.getInstance().font.plainSubstrByWidth(name, textWidth);
 
         // Calculate text height and yOffset for vertical centering
-        int lineHeight = Minecraft.getInstance().font.lineHeight;
-        int verticalCenteredHeight = getY() + (this.height - lineHeight) / 2 + 1;
+        int verticalCenteredHeight = getY() + this.height / 2;
 
         if (setting instanceof Feature) {
             if (((Feature) setting).isActivated())
@@ -54,12 +61,10 @@ public class MenuRow extends AbstractWidget {
                 graphics.fill(
                         getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_FEATURE_DEACTIVATED);
             if (isHovered()) {
-                extractScrollingStringOverContents(
-                        graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE),
-                        getMessage(),
-                        Theme.TEXT_PADDING);
+                KungText.renderRunningText(graphics, this, getMessage(), Theme.TEXT_PADDING);
             } else {
-                graphics.centeredText(
+                KungText.centeredText(
+                        graphics,
                         Minecraft.getInstance().font,
                         shortenedMessage,
                         getX() + (Theme.COLUMN_WIDTH / 2),
@@ -124,19 +129,57 @@ public class MenuRow extends AbstractWidget {
                     graphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, toggleKnobSprite, knobX, knobY, knobDiameter, knobDiameter);
                     break;
+                case KeybindSetting keybindSetting:
+                    ScreenRectangle box = getKeybindSettingBox();
+
+                    graphics.fill(box.left(), box.top(), box.right(), box.bottom(), Theme.COLOR_FEATURE_ACTIVATED);
+
+                    Component text;
+                    if (isWaitingForKeypress) {
+                        if (keybindSetting.getKeyMapping().isUnbound()) {
+                            text = Component.literal("> None <");
+                        } else {
+                            text = Component.literal("> "
+                                    + keybindSetting
+                                            .getKeyMapping()
+                                            .getTranslatedKeyMessage()
+                                            .getString() + " <");
+                        }
+                    } else {
+                        if (keybindSetting.getKeyMapping().isUnbound()) {
+                            text = Component.literal("None");
+                        } else {
+                            text = keybindSetting.getKeyMapping().getTranslatedKeyMessage();
+                        }
+                    }
+                    KungText.centeredText(
+                            graphics,
+                            Minecraft.getInstance().font,
+                            text,
+                            box.left() + (box.width() / 2),
+                            box.top() + (box.height() / 2),
+                            Theme.COLOR_TEXT_PLAIN);
+
+                    break;
+                case NumberSetting numberSetting:
+                    // EditBox textBox = new EditBox(Minecraft.getInstance().font, getX() + width - 30, getY() + 1, 28,
+                    // height-2, Component.literal(numberSetting.getName()));
+                    break;
                 default:
                     break;
             }
             if (!setting.getChildren().isEmpty()) {
                 String arrow = opened ? "▼" : "▶";
-                graphics.text(
+                KungText.text(
+                        graphics,
                         Minecraft.getInstance().font,
                         arrow,
                         getX() + Theme.TEXT_PADDING + depth * Theme.INDENTATION_DISTANCE,
                         verticalCenteredHeight,
                         Theme.COLOR_TEXT_SETTING);
             }
-            graphics.text(
+            KungText.text(
+                    graphics,
                     Minecraft.getInstance().font,
                     shortenedMessage,
                     getX()
@@ -164,11 +207,20 @@ public class MenuRow extends AbstractWidget {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (setting instanceof ToggleSetting toggleSetting) {
                 toggleSetting.toggle();
+                onLeftClick.run();
+            } else if (setting instanceof KeybindSetting keybindSetting) {
+                if (getKeybindSettingBox().containsPoint((int) event.x(), (int) event.y())) {
+                    // swap keybinds
+                    onLeftClick.run();
+                }
             }
-            onLeftClick.run();
         } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
                 && !setting.getChildren().isEmpty()) {
             onRightClick.run();
         }
+    }
+
+    private ScreenRectangle getKeybindSettingBox() {
+        return new ScreenRectangle(getX() + width - 30, getY() + 1, 28, height - 2);
     }
 }

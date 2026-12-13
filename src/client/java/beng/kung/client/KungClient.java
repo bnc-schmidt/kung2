@@ -4,6 +4,7 @@ import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
+import beng.kung.client.features.peekChat.PeekChat;
 import java.net.http.HttpClient;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -33,5 +34,6 @@ public class KungClient implements ClientModInitializer {
         KungChatter.init();
         KungCommands.init();
         CompletableFuture.runAsync(ServerSession::signIn, KungClient.EXECUTOR);
+        PeekChat.init();
     }
 }
