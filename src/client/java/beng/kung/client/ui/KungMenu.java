@@ -7,10 +7,15 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class KungMenu extends KungScreen {
+    public static final Logger LOGGER = LoggerFactory.getLogger(KungMenu.class);
     private Set<Setting> openedSettings = new HashSet<>();
     private KeybindSetting waitingOnKeypress = null;
 
@@ -42,7 +47,7 @@ public class KungMenu extends KungScreen {
     }
 
     private int addEntry(int x, int y, Setting entry, int depth) {
-        addRenderableWidget(new MenuRow(
+        MenuRow row = new MenuRow(
                 x,
                 y,
                 entry,
@@ -62,8 +67,33 @@ public class KungMenu extends KungScreen {
                     }
                     rebuildWidgets();
                 },
-                waitingOnKeypress != null && entry == waitingOnKeypress));
-        y += Theme.ENTRY_HEIGHT;
+                waitingOnKeypress != null && entry == waitingOnKeypress);
+        addRenderableWidget(row);
+        if (entry instanceof NumberSetting numberSetting) {
+            ScreenRectangle boundaryBox = row.getNumberSettingEditBoxBoundary();
+            EditBox editBox = new EditBox(
+                    Minecraft.getInstance().font,
+                    boundaryBox.left(),
+                    boundaryBox.top(),
+                    boundaryBox.width(),
+                    boundaryBox.height(),
+                    Component.literal(entry.getName()));
+            row.setEditBox(editBox);
+            editBox.setValue(numberSetting.getValueString());
+            editBox.setResponder(text -> {
+                try {
+                    if (!text.isEmpty()) {
+                        numberSetting.setValue(text);
+                    }
+                } catch (NumberFormatException e) {
+                    if (!text.equals("-")) {
+                        editBox.setValue(numberSetting.getValueString());
+                    }
+                }
+            });
+            addRenderableWidget(editBox);
+        }
+        y += row.getHeight();
         if (openedSettings.contains(entry)) {
             List<Setting> subEntries = entry.getChildren();
             for (Setting subEntry : subEntries) {

@@ -20,7 +20,6 @@ public class PeekChat {
     public static final String KEYBIND_NAME = "key.kung.peek_chat";
     public static KeyMapping.Category CATEGORY;
     public static KeyMapping peekKey;
-    private static int scrollSpeed = 1;
     private static boolean peeking = false;
     private static boolean wasPeeking = false;
 
@@ -67,8 +66,9 @@ public class PeekChat {
 
     private static void handleKeyPressInScreen(Minecraft client) {}
 
-    public static void scroll(double scrollDistance) {
-        Minecraft.getInstance().gui.hud.getChat().scrollChat((int) (scrollSpeed * scrollDistance));
+    public static void scroll(double mouseWheelScrolledDistance) {
+        Minecraft.getInstance().gui.hud.getChat().scrollChat((int)
+                (KungConfig.numberSettingScrollDistance.getValue() * mouseWheelScrolledDistance));
     }
 
     public static void resetScrollHeight() {

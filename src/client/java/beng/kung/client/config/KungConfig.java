@@ -32,6 +32,8 @@ public class KungConfig {
     public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
     public static final Feature featPeekChat = new Feature("Peek Chat");
+    public static final NumberSetting numberSettingScrollDistance =
+            new NumberSetting("Scroll distance", 1, 1, 20, true);
 
     public static void init() {
         categories.add(new Category("Util")
@@ -58,7 +60,7 @@ public class KungConfig {
                 .add(featCommandShortcuts)
                 .add(featPeekChat
                         .add(new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME))
-                        .add(new NumberSetting("Scroll distance", 1, 1, 20))));
+                        .add(numberSettingScrollDistance)));
         load();
     }
 
