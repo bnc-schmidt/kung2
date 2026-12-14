@@ -177,14 +177,14 @@ public class ChatCommands {
                 }
                 break;
             case "scorp":
-                // SCORPIUS IS NO LONGER A CANDIDATE
-                KungChatter.sendMessageInChannel(
-                        "Scorpius is no longer a special mayor candidate!", channel, recipient);
-                // if (KungConfig.groupSettingSpecialMayors.isActivated()
-                //        && KungConfig.commandSettingScorp.isActivated()
-                //        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
-                //    specialEventCommand(channel, recipient, SpecialEvent.SCORP);
-                // }
+                if (KungConfig.groupSettingSpecialMayors.isActivated()
+                        && KungConfig.commandSettingScorp.isActivated()
+                        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
+                    // specialEventCommand(channel, recipient, SpecialEvent.SCORP);
+                    // SCORPIUS IS NO LONGER A CANDIDATE
+                    KungChatter.sendMessageInChannel(
+                            "Scorpius is no longer a special mayor candidate!", channel, recipient);
+                }
                 break;
             case "be":
             case "bestiary":
