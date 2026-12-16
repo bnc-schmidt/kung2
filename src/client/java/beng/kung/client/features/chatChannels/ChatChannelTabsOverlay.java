@@ -7,10 +7,13 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class ChatChannelTabsOverlay {
 
@@ -23,6 +26,11 @@ public class ChatChannelTabsOverlay {
         @Override
         public boolean shouldTakeFocusAfterInteraction() {
             return false;
+        }
+
+        @Override
+        public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent navigationEvent) {
+            return null;
         }
     }
 
