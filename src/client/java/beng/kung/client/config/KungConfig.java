@@ -33,11 +33,23 @@ public class KungConfig {
     public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
     public static final Feature featPeekChat = new Feature("Peek Chat");
+    public static final KeybindSetting keybindSettingPeekChat = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
     public static final Feature featChatChannels = new Feature("Chat Channels");
+    public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
+    public static final ToggleSetting toggleSettingChatTabButtons = new ToggleSetting("Chat Tab buttons");
+    public static final ToggleSetting toggleSettingAllChatShowsParty = new ToggleSetting("All Chat shows Party");
+    public static final ToggleSetting toggleSettingAllChatShowsGuild = new ToggleSetting("All Chat shows Guild");
+    public static final ToggleSetting toggleSettingAllChatShowsDM = new ToggleSetting("All Chat shows DM");
+    public static final ToggleSetting toggleSettingAllChatShowsCOOP = new ToggleSetting("All Chat shows Co-op");
+    public static final ToggleSetting toggleSettingAllChatShowsOfficer = new ToggleSetting("All Chat shows Officer");
     public static final NumberSetting numberSettingScrollDistance =
             new NumberSetting("Scroll distance", 1, 1, 20, true);
 
     public static void init() {
+        categories.add(new Category("Dungeons"));
+        categories.add(new Category("Foraging"));
+        categories.add(new Category("Farming"));
+        categories.add(new Category("Combat"));
         categories.add(new Category("Util")
                 .add(featChatCommands
                         .add(new ToggleSetting(Channel.PARTY.channelName).setActivated(true))
@@ -60,10 +72,15 @@ public class KungConfig {
                                 .add(commandSettingScorp.setActivated(true))
                                 .setActivated(true)))
                 .add(featCommandShortcuts)
-                .add(featPeekChat
-                        .add(new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME))
-                        .add(numberSettingScrollDistance))
-                .add(featChatChannels));
+                .add(featPeekChat.add(keybindSettingPeekChat).add(numberSettingScrollDistance))
+                .add(featChatChannels
+                        .add(toggleSettingChatChannelOverlay.setActivated(true))
+                        .add(toggleSettingChatTabButtons.setActivated(true))
+                        .add(toggleSettingAllChatShowsParty.setActivated(true))
+                        .add(toggleSettingAllChatShowsGuild.setActivated(true))
+                        .add(toggleSettingAllChatShowsDM.setActivated(true))
+                        .add(toggleSettingAllChatShowsCOOP.setActivated(true))
+                        .add(toggleSettingAllChatShowsOfficer.setActivated(true))));
         load();
     }
 

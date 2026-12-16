@@ -2,6 +2,7 @@ package beng.kung.client.features.chatChannels;
 
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
+import beng.kung.client.util.TextHelper;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,8 +33,7 @@ public class ChatChannelReader {
     }
 
     public static void extractCurrentChannelFromChatEcho(String msg) {
-        msg = msg.replaceAll("§.", "");
-        msg = msg.replaceFirst("\\[\\d{1,2}(:\\d\\d)+\\] ", "");
+        msg = TextHelper.cleanMessage(msg);
 
         Pattern activeChannelSwitchPattern = Pattern.compile("You are now in the (.+) channel");
         Matcher activeChannelSwitchMatcher = activeChannelSwitchPattern.matcher(msg);
@@ -66,7 +66,7 @@ public class ChatChannelReader {
                     }
                     if (msgParts[0].startsWith("To ")) {
                         currentChatChannel = Channel.DM;
-                        playerNameForDM = msgParts[0].substring(3).replaceFirst("\\[.*\\] ", "");
+                        playerNameForDM = TextHelper.removeRank(msgParts[0].substring(3));
                         conversationEnd = Instant.now().plusSeconds(300);
                     }
                     lastSentMessage = "";
@@ -78,7 +78,7 @@ public class ChatChannelReader {
                     .matcher(msg);
             if (m.matches()) {
                 currentChatChannel = Channel.DM;
-                playerNameForDM = m.group(1).replaceFirst("\\[.*\\] ", "");
+                playerNameForDM = TextHelper.removeRank(m.group(1));
                 conversationEnd = Instant.now().plusSeconds(300);
             }
         }
