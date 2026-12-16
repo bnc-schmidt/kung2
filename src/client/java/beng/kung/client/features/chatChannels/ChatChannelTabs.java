@@ -1,24 +1,37 @@
 package beng.kung.client.features.chatChannels;
 
 import beng.kung.client.Channel;
+import beng.kung.client.config.KungConfig;
 import beng.kung.client.util.TextHelper;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
 
 public class ChatChannelTabs {
     private static Channel selectedChannel = Channel.ALL;
 
     public static void init() {
-        // Create
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            switchChannel(selectedChannel);
+        });
     }
 
     public static void switchChannel(Channel channel) {
         selectedChannel = channel;
-        Minecraft.getInstance()
-                .gui
-                .hud
-                .getChat()
-                .setVisibleMessageFilter(guiMessage -> selectedChannel == Channel.ALL
-                        || TextHelper.getChannel(guiMessage.content().getString()) == selectedChannel);
+        Minecraft.getInstance().gui.hud.getChat().setVisibleMessageFilter(guiMessage -> {
+            boolean allChatSelected = selectedChannel == Channel.ALL;
+            boolean selectedChannelNotFiltered;
+            switch (TextHelper.getChannel(guiMessage.content().getString())) {
+                case PARTY -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsParty.isActivated();
+                case COOP -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsCOOP.isActivated();
+                case GUILD -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsGuild.isActivated();
+                case OFFICER -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsOfficer.isActivated();
+                case DM -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsDM.isActivated();
+                default -> selectedChannelNotFiltered = false;
+            }
+            boolean channelMatchesSelectedTab =
+                    TextHelper.getChannel(guiMessage.content().getString()) == selectedChannel;
+            return (allChatSelected && selectedChannelNotFiltered) || channelMatchesSelectedTab;
+        });
     }
 
     public static Channel getSelectedChannel() {

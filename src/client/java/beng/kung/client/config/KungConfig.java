@@ -1,6 +1,7 @@
 package beng.kung.client.config;
 
 import beng.kung.client.Channel;
+import beng.kung.client.features.chatChannels.ChatChannelTabs;
 import beng.kung.client.features.peekChat.PeekChat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -10,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +20,10 @@ public class KungConfig {
     public static final Logger LOGGER = LoggerFactory.getLogger(KungConfig.class);
 
     private static List<Category> categories = new ArrayList<Category>();
+
+    private static final Consumer<Integer> updateChatFilter = (i) -> {
+        ChatChannelTabs.switchChannel(ChatChannelTabs.getSelectedChannel());
+    };
 
     public static final Feature featChatCommands = new Feature("Chat Commands");
     public static final CommandSetting commandSettingKung = new CommandSetting("!kung");
@@ -37,11 +43,16 @@ public class KungConfig {
     public static final Feature featChatChannels = new Feature("Chat Channels");
     public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
     public static final ToggleSetting toggleSettingChatTabButtons = new ToggleSetting("Chat Tab buttons");
-    public static final ToggleSetting toggleSettingAllChatShowsParty = new ToggleSetting("All Chat shows Party");
-    public static final ToggleSetting toggleSettingAllChatShowsGuild = new ToggleSetting("All Chat shows Guild");
-    public static final ToggleSetting toggleSettingAllChatShowsDM = new ToggleSetting("All Chat shows DM");
-    public static final ToggleSetting toggleSettingAllChatShowsCOOP = new ToggleSetting("All Chat shows Co-op");
-    public static final ToggleSetting toggleSettingAllChatShowsOfficer = new ToggleSetting("All Chat shows Officer");
+    public static final ToggleSetting toggleSettingAllChatShowsParty =
+            new ToggleSetting("All Chat shows Party", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsGuild =
+            new ToggleSetting("All Chat shows Guild", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsDM =
+            new ToggleSetting("All Chat shows DM", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsCOOP =
+            new ToggleSetting("All Chat shows Co-op", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsOfficer =
+            new ToggleSetting("All Chat shows Officer", updateChatFilter);
     public static final NumberSetting numberSettingScrollDistance =
             new NumberSetting("Scroll distance", 1, 1, 20, true);
 

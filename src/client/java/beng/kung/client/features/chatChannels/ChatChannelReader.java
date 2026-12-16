@@ -3,11 +3,16 @@ package beng.kung.client.features.chatChannels;
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.util.TextHelper;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +26,25 @@ public class ChatChannelReader {
     private static Instant conversationEnd = null;
 
     public static void init() {
+        try {
+            Path path = FabricLoader.getInstance().getConfigDir().resolve("kung");
+            JsonObject json = JsonParser.parseString(Files.readString(path.resolve("chat_channel")))
+                    .getAsJsonObject();
+            String channel = json.get("channel").getAsString();
+            for (Channel c : Channel.values()) {
+                if (channel.equals(c.channelName)) {
+                    currentChatChannel = c;
+                }
+            }
+            if (currentChatChannel == Channel.DM) {
+                playerNameForDM = json.get("player").getAsString();
+                conversationEnd =
+                        Instant.ofEpochMilli(json.get("conversation_end").getAsLong());
+            }
+
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage());
+        }
         ClientSendMessageEvents.CHAT.register(message -> {
             if (KungConfig.featChatChannels.isActivated()) {
                 messageSent(message);
@@ -39,12 +63,12 @@ public class ChatChannelReader {
         Matcher activeChannelSwitchMatcher = activeChannelSwitchPattern.matcher(msg);
         if (activeChannelSwitchMatcher.matches()) {
             switch (activeChannelSwitchMatcher.group(1)) {
-                case "ALL" -> currentChatChannel = Channel.ALL;
-                case "GUILD" -> currentChatChannel = Channel.GUILD;
-                case "PARTY" -> currentChatChannel = Channel.PARTY;
-                case "SKYBLOCK CO-OP" -> currentChatChannel = Channel.COOP;
-                case "OFFICER" -> currentChatChannel = Channel.OFFICER;
-                default -> currentChatChannel = Channel.ALL;
+                case "ALL" -> setChannel(Channel.ALL);
+                case "GUILD" -> setChannel(Channel.GUILD);
+                case "PARTY" -> setChannel(Channel.PARTY);
+                case "SKYBLOCK CO-OP" -> setChannel(Channel.COOP);
+                case "OFFICER" -> setChannel(Channel.OFFICER);
+                default -> setChannel(Channel.ALL);
             }
         } else if (msg.contains(": ")) {
             String[] msgParts = msg.split(": ", 2);
@@ -53,21 +77,21 @@ public class ChatChannelReader {
                 if (!lastSentMessage.isEmpty() && msgParts[1].equals(lastSentMessage)) {
                     if (msgParts[0].contains(playerName)) {
                         if (msgParts[0].startsWith("Guild > ")) {
-                            currentChatChannel = Channel.GUILD;
+                            setChannel(Channel.GUILD);
                         } else if (msgParts[0].startsWith("Party >")) {
-                            currentChatChannel = Channel.PARTY;
+                            setChannel(Channel.PARTY);
                         } else if (msgParts[0].startsWith("Co-op > ")) {
-                            currentChatChannel = Channel.COOP;
+                            setChannel(Channel.COOP);
                         } else if (msgParts[0].startsWith("Officer > ")) {
-                            currentChatChannel = Channel.OFFICER;
+                            setChannel(Channel.OFFICER);
                         } else {
-                            currentChatChannel = Channel.ALL;
+                            setChannel(Channel.ALL);
                         }
                     }
                     if (msgParts[0].startsWith("To ")) {
-                        currentChatChannel = Channel.DM;
                         playerNameForDM = TextHelper.removeRank(msgParts[0].substring(3));
                         conversationEnd = Instant.now().plusSeconds(300);
+                        setChannel(Channel.DM);
                     }
                     lastSentMessage = "";
                 }
@@ -77,9 +101,9 @@ public class ChatChannelReader {
                             "Opened a chat conversation with (.+) for the next 5 minutes. Use /chat a to leave")
                     .matcher(msg);
             if (m.matches()) {
-                currentChatChannel = Channel.DM;
                 playerNameForDM = TextHelper.removeRank(m.group(1));
                 conversationEnd = Instant.now().plusSeconds(300);
+                setChannel(Channel.DM);
             }
         }
 
@@ -87,7 +111,7 @@ public class ChatChannelReader {
                 "(You are not in a party and were moved to the ALL channel\\.)|(The conversation you were in expired and you have been moved back to the ALL channel\\.)");
         Matcher automaticChannelSwitchMatcher = automaticChannelSwitchPattern.matcher(msg);
         if (automaticChannelSwitchMatcher.matches()) {
-            currentChatChannel = Channel.ALL;
+            setChannel(Channel.ALL);
         }
     }
 
@@ -107,6 +131,22 @@ public class ChatChannelReader {
         lastSentMessage = message;
         if (currentChatChannel == Channel.DM) {
             conversationEnd = Instant.now().plusSeconds(300);
+        }
+    }
+
+    private static void setChannel(Channel channel) {
+        currentChatChannel = channel;
+        try {
+            Path path = FabricLoader.getInstance().getConfigDir().resolve("kung");
+            JsonObject json = new JsonObject();
+            json.addProperty("channel", currentChatChannel.channelName);
+            if (currentChatChannel == Channel.DM) {
+                json.addProperty("player", playerNameForDM);
+                json.addProperty("conversation_end", conversationEnd.toEpochMilli());
+            }
+            Files.writeString(path.resolve("chat_channel"), json.toString());
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage());
         }
     }
 }

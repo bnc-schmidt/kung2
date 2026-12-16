@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 public class ChatChannelOverlay {
 
     public static void init() {
+
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.PLAYER_LIST,
                 Identifier.fromNamespaceAndPath("kung", "chat_channel_overlay"),
