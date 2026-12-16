@@ -1,4 +1,4 @@
-package beng.kung.client.config;
+package beng.kung.client;
 
 public enum Channel {
     ALL("All Chat", "ac ", 10),

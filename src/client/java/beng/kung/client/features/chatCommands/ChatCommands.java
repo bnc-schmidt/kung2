@@ -1,8 +1,8 @@
 package beng.kung.client.features.chatCommands;
 
+import beng.kung.client.Channel;
 import beng.kung.client.KungChatter;
 import beng.kung.client.KungClient;
-import beng.kung.client.config.Channel;
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.player.ProfileData;
 import com.google.gson.JsonObject;

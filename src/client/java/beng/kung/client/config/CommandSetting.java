@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import beng.kung.client.Channel;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;

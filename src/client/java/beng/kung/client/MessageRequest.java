@@ -1,7 +1,5 @@
 package beng.kung.client;
 
-import beng.kung.client.config.Channel;
-
 public class MessageRequest {
     private String messageRequested;
     private long timeRequested;

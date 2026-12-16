@@ -1,6 +1,5 @@
 package beng.kung.client;
 
-import beng.kung.client.config.Channel;
 import java.util.*;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;

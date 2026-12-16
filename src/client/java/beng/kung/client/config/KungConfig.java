@@ -1,5 +1,6 @@
 package beng.kung.client.config;
 
+import beng.kung.client.Channel;
 import beng.kung.client.features.peekChat.PeekChat;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -32,6 +33,7 @@ public class KungConfig {
     public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
     public static final Feature featPeekChat = new Feature("Peek Chat");
+    public static final Feature featChatChannels = new Feature("Chat Channels");
     public static final NumberSetting numberSettingScrollDistance =
             new NumberSetting("Scroll distance", 1, 1, 20, true);
 
@@ -60,7 +62,8 @@ public class KungConfig {
                 .add(featCommandShortcuts)
                 .add(featPeekChat
                         .add(new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME))
-                        .add(numberSettingScrollDistance)));
+                        .add(numberSettingScrollDistance))
+                .add(featChatChannels));
         load();
     }
 
