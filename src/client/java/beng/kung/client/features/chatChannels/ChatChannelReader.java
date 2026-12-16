@@ -2,6 +2,7 @@ package beng.kung.client.features.chatChannels;
 
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
+import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -16,6 +17,7 @@ public class ChatChannelReader {
     private static Channel currentChatChannel = null;
     private static String playerNameForDM = "";
     private static String lastSentMessage = "";
+    private static Instant conversationEnd = null;
 
     public static void init() {
         ClientSendMessageEvents.CHAT.register(message -> {
@@ -65,6 +67,7 @@ public class ChatChannelReader {
                     if (msgParts[0].startsWith("To ")) {
                         currentChatChannel = Channel.DM;
                         playerNameForDM = msgParts[0].substring(3).replaceFirst("\\[.*\\] ", "");
+                        conversationEnd = Instant.now().plusSeconds(300);
                     }
                     lastSentMessage = "";
                 }
@@ -76,6 +79,7 @@ public class ChatChannelReader {
             if (m.matches()) {
                 currentChatChannel = Channel.DM;
                 playerNameForDM = m.group(1).replaceFirst("\\[.*\\] ", "");
+                conversationEnd = Instant.now().plusSeconds(300);
             }
         }
 
@@ -95,7 +99,14 @@ public class ChatChannelReader {
         return playerNameForDM;
     }
 
+    public static Instant getConversationEnd() {
+        return conversationEnd;
+    }
+
     public static void messageSent(String message) {
         lastSentMessage = message;
+        if (currentChatChannel == Channel.DM) {
+            conversationEnd = Instant.now().plusSeconds(300);
+        }
     }
 }

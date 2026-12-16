@@ -1,6 +1,7 @@
 package beng.kung.client;
 
 import beng.kung.client.config.KungConfig;
+import beng.kung.client.features.chatChannels.ChatChannelOverlay;
 import beng.kung.client.features.chatChannels.ChatChannelReader;
 import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
@@ -37,5 +38,6 @@ public class KungClient implements ClientModInitializer {
         CompletableFuture.runAsync(ServerSession::signIn, KungClient.EXECUTOR);
         PeekChat.init();
         ChatChannelReader.init();
+        ChatChannelOverlay.init();
     }
 }

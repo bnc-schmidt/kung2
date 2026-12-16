@@ -5,9 +5,21 @@ public class Theme {
     public static final int COLOR_FEATURE_ACTIVATED = 0xFF3498DB;
     public static final int COLOR_MOUSE_HOVER = 0xFF282828;
     public static final int COLOR_SETTING = 0xFF242424;
-    public static final int COLOR_TEXT_PLAIN = 0xFFFFFFFF;
     public static final int COLOR_TEXT_SETTING = 0xFFB8BEC6;
     public static final int COLOR_DARKENED_BACKGROUND = 0x33000000;
+
+    public static final int COLOR_WHITE = 0xFFFFFFFF;
+    public static final int COLOR_GREEN = 0xFF55FF55;
+    public static final int COLOR_RED = 0xFFFF5555;
+    public static final int COLOR_GREY = 0xFFAAAAAA;
+
+    public static final int COLOR_PARTY = 0xFF0060FF;
+    public static final int COLOR_GUILD = 0xFF55D655;
+    public static final int COLOR_OFFICER = 0xFF00AAAA;
+    public static final int COLOR_ALL = 0xFFFFFF55;
+    public static final int COLOR_DM = 0xFFFF55FF;
+    public static final int COLOR_COOP = 0xFF55FFFF;
+
     public static final int COLUMN_WIDTH = 136;
     public static final int COLUMN_SPACING = 10;
     public static final int TITLE_HEIGHT = 14;

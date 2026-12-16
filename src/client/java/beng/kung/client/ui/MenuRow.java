@@ -79,7 +79,7 @@ public class MenuRow extends AbstractWidget {
                         shortenedMessage,
                         getX() + (Theme.COLUMN_WIDTH / 2),
                         verticalCenteredHeight,
-                        Theme.COLOR_TEXT_PLAIN);
+                        Theme.COLOR_WHITE);
             }
         } else {
             graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_SETTING);
@@ -168,7 +168,7 @@ public class MenuRow extends AbstractWidget {
                             text,
                             box.left() + (box.width() / 2),
                             box.top() + (box.height() / 2),
-                            Theme.COLOR_TEXT_PLAIN);
+                            Theme.COLOR_WHITE);
 
                     break;
                 case NumberSetting numberSetting:
@@ -177,7 +177,7 @@ public class MenuRow extends AbstractWidget {
                             sliderBox.left(),
                             sliderBox.right(),
                             sliderBox.bottom() - sliderBox.height() / 2,
-                            Theme.COLOR_TEXT_PLAIN);
+                            Theme.COLOR_WHITE);
                     graphics.verticalLine(
                             (int) (sliderBox.left()
                                     + Math.clamp(
@@ -188,7 +188,7 @@ public class MenuRow extends AbstractWidget {
                                             * (sliderBox.right() - sliderBox.left())),
                             sliderBox.top(),
                             sliderBox.bottom(),
-                            Theme.COLOR_TEXT_PLAIN);
+                            Theme.COLOR_WHITE);
                     break;
                 default:
                     break;
