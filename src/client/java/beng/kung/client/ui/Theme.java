@@ -2,12 +2,13 @@ package beng.kung.client.ui;
 
 public class Theme {
     public static final int COLOR_FEATURE_DEACTIVATED = 0xFF1B1B1B;
-    public static final int COLOR_MOUSE_HOVER = 0xFF282828;
+    public static final int COLOR_FEATURE_DEACTIVATED_HOVERED = 0xFF2A2A2A;
     public static final int COLOR_SETTING = 0xFF242424;
+    public static final int COLOR_SETTING_HOVERED = 0xFF303030;
     public static final int COLOR_TEXT_SETTING = 0xFFB8BEC6;
-    public static final int COLOR_DARKENED_BACKGROUND = 0x33000000;
 
     public static final int COLOR_BLUE_KUNG = 0xFF3498DB;
+    public static final int COLOR_BLUE_KUNG_HOVERED = 0xFF5DADE2;
     public static final int COLOR_WHITE = 0xFFFFFFFF;
     public static final int COLOR_GREEN = 0xFF55FF55;
     public static final int COLOR_RED = 0xFFFF5555;

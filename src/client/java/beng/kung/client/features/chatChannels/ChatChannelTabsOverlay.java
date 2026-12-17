@@ -69,14 +69,9 @@ public class ChatChannelTabsOverlay {
             int buttonY = (getY() + height / 2) - size / 2;
             if (isHovered) {
                 graphics.fill(
-                        getX(),
-                        getY(),
-                        getX() + width + size,
-                        getY() + height,
-                        Theme.COLOR_DARK_GREY_TRANSPARENT_HOVERED);
+                        getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT_HOVERED);
             } else {
-                graphics.fill(
-                        getX(), getY(), getX() + width + size, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
+                graphics.fill(getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
             }
             graphics.fill(buttonX, buttonY, buttonX + size, buttonY + size, Theme.COLOR_WHITE);
             if (toggleSetting.isActivated()) {
@@ -187,6 +182,7 @@ public class ChatChannelTabsOverlay {
                         }
                     }
                 }
+                filterButtonW += 6 + Theme.TEXT_PADDING;
                 int filterButtonH = 12;
                 int filterButtonX = startX;
                 int filterButtonY = y - filterButtonH;

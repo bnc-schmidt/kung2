@@ -65,11 +65,13 @@ public class MenuRow extends AbstractWidget {
         }
 
         if (setting instanceof Feature) {
-            if (((Feature) setting).isActivated())
-                graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_BLUE_KUNG);
-            else
-                graphics.fill(
-                        getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_FEATURE_DEACTIVATED);
+            if (((Feature) setting).isActivated()) {
+                int color = isHovered() ? Theme.COLOR_BLUE_KUNG_HOVERED : Theme.COLOR_BLUE_KUNG;
+                graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, color);
+            } else {
+                int color = isHovered() ? Theme.COLOR_FEATURE_DEACTIVATED_HOVERED : Theme.COLOR_FEATURE_DEACTIVATED;
+                graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, color);
+            }
             if (isHovered()) {
                 KungText.renderRunningText(graphics, this, getMessage(), Theme.TEXT_PADDING);
             } else {
@@ -82,7 +84,8 @@ public class MenuRow extends AbstractWidget {
                         Theme.COLOR_WHITE);
             }
         } else {
-            graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_SETTING);
+            int color = isHovered() ? Theme.COLOR_SETTING_HOVERED : Theme.COLOR_SETTING;
+            graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, color);
             switch (setting) {
                 case ToggleSetting toggle:
                     int toggleWidth = 16;
