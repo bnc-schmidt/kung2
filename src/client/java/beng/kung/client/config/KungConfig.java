@@ -42,8 +42,8 @@ public class KungConfig {
     public static final KeybindSetting keybindSettingPeekChat = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
     public static final Feature featChatChannels = new Feature("Chat Channels", updateChatFilter);
     public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
-    public static final ToggleSetting toggleSettingChatTabButtons =
-            new ToggleSetting("Chat Tab buttons", updateChatFilter);
+    public static final GroupSetting groupSettingChatTabButtons =
+            new GroupSetting("Chat Tab buttons", true, updateChatFilter);
     public static final ToggleSetting toggleSettingAllChatShowsParty =
             new ToggleSetting("All Chat shows Party", updateChatFilter);
     public static final ToggleSetting toggleSettingAllChatShowsGuild =
@@ -87,12 +87,13 @@ public class KungConfig {
                 .add(featPeekChat.add(keybindSettingPeekChat).add(numberSettingScrollDistance))
                 .add(featChatChannels
                         .add(toggleSettingChatChannelOverlay.setActivated(true))
-                        .add(toggleSettingChatTabButtons.setActivated(true))
-                        .add(toggleSettingAllChatShowsParty.setActivated(true))
-                        .add(toggleSettingAllChatShowsGuild.setActivated(true))
-                        .add(toggleSettingAllChatShowsDM.setActivated(true))
-                        .add(toggleSettingAllChatShowsCOOP.setActivated(true))
-                        .add(toggleSettingAllChatShowsOfficer.setActivated(true))));
+                        .add(groupSettingChatTabButtons
+                                .setActivated(true)
+                                .add(toggleSettingAllChatShowsParty.setActivated(true))
+                                .add(toggleSettingAllChatShowsGuild.setActivated(true))
+                                .add(toggleSettingAllChatShowsDM.setActivated(true))
+                                .add(toggleSettingAllChatShowsCOOP.setActivated(true))
+                                .add(toggleSettingAllChatShowsOfficer.setActivated(true)))));
         load();
     }
 

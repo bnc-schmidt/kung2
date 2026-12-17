@@ -51,7 +51,7 @@ public class ChatChannelTabsOverlay {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (KungConfig.featChatChannels.isActivated()
-                    && KungConfig.toggleSettingChatTabButtons.isActivated()
+                    && KungConfig.groupSettingChatTabButtons.isActivated()
                     && screen instanceof ChatScreen) {
                 int width = 20;
                 int startX = Theme.TEXT_PADDING;

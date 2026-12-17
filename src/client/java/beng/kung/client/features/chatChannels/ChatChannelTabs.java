@@ -18,7 +18,7 @@ public class ChatChannelTabs {
     public static void switchChannel(Channel channel) {
         selectedChannel = channel;
         Minecraft.getInstance().gui.hud.getChat().setVisibleMessageFilter(guiMessage -> {
-            if (!KungConfig.featChatChannels.isActivated() || !KungConfig.toggleSettingChatTabButtons.isActivated()) {
+            if (!KungConfig.featChatChannels.isActivated() || !KungConfig.groupSettingChatTabButtons.isActivated()) {
                 return true;
             }
             boolean allChatSelected = selectedChannel == Channel.ALL;
