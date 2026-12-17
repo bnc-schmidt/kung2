@@ -6,6 +6,7 @@ import beng.kung.client.config.Setting;
 import beng.kung.client.config.ToggleSetting;
 import beng.kung.client.ui.KungText;
 import beng.kung.client.ui.Theme;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -48,6 +49,16 @@ public class ChatChannelTabsOverlay {
         public FilterButton(int x, int y, int width, int height, ToggleSetting toggleSetting) {
             super(x, y, width, height, Component.empty());
             this.toggleSetting = toggleSetting;
+        }
+
+        @Override
+        public boolean shouldTakeFocusAfterInteraction() {
+            return false;
+        }
+
+        @Override
+        public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent navigationEvent) {
+            return null;
         }
 
         @Override
@@ -156,6 +167,7 @@ public class ChatChannelTabsOverlay {
                                 tabButtonDM,
                                 tabButtonCOOP,
                                 tabButtonOfficer));
+                List<FilterButton> filterButtons = new ArrayList<>();
                 int filterButtonW = 120;
                 int filterButtonH = 12;
                 int filterButtonX = startX;
@@ -163,16 +175,30 @@ public class ChatChannelTabsOverlay {
                 int counter = 0;
                 for (Setting s : KungConfig.groupSettingChatTabButtons.getChildren()) {
                     if (s instanceof ToggleSetting ts) {
-                        Screens.getWidgets(screen)
-                                .add(new FilterButton(
-                                        filterButtonX,
-                                        filterButtonY - counter * filterButtonH,
-                                        filterButtonW,
-                                        filterButtonH,
-                                        ts));
+                        filterButtons.add(new FilterButton(
+                                filterButtonX,
+                                filterButtonY - counter * filterButtonH,
+                                filterButtonW,
+                                filterButtonH,
+                                ts));
                         counter++;
                     }
                 }
+                Screens.getWidgets(screen).addAll(filterButtons);
+                for (FilterButton fb : filterButtons) {
+                    fb.visible = false;
+                }
+                ScreenEvents.beforeExtract(screen).register((screen1, graphics, mouseX, mouseY, tickProgress) -> {
+                    boolean isHovered = tabButtonAll.isMouseOver(mouseX, mouseY);
+                    for (FilterButton fb : filterButtons) {
+                        if (!isHovered) {
+                            isHovered = fb.isMouseOver(mouseX, mouseY);
+                        }
+                    }
+                    for (FilterButton fb : filterButtons) {
+                        fb.visible = isHovered;
+                    }
+                });
             }
         });
     }
