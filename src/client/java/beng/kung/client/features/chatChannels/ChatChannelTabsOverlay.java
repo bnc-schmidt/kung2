@@ -63,16 +63,21 @@ public class ChatChannelTabsOverlay {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            if (isHovered) {
-                graphics.fill(
-                        getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT_HOVERED);
-            } else {
-                graphics.fill(getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
-            }
             int size = 6;
             int sizeDifference = 2;
             int buttonX = (getX() + height / 2) - size / 2;
             int buttonY = (getY() + height / 2) - size / 2;
+            if (isHovered) {
+                graphics.fill(
+                        getX(),
+                        getY(),
+                        getX() + width + size,
+                        getY() + height,
+                        Theme.COLOR_DARK_GREY_TRANSPARENT_HOVERED);
+            } else {
+                graphics.fill(
+                        getX(), getY(), getX() + width + size, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
+            }
             graphics.fill(buttonX, buttonY, buttonX + size, buttonY + size, Theme.COLOR_WHITE);
             if (toggleSetting.isActivated()) {
                 graphics.fill(
@@ -174,7 +179,14 @@ public class ChatChannelTabsOverlay {
                                 tabButtonCOOP,
                                 tabButtonOfficer));
                 List<FilterButton> filterButtons = new ArrayList<>();
-                int filterButtonW = 120;
+                int filterButtonW = 0;
+                for (Setting s : KungConfig.groupSettingChatTabButtons.getChildren()) {
+                    if (s instanceof ToggleSetting ts) {
+                        if (filterButtonW < Minecraft.getInstance().font.width(ts.getName())) {
+                            filterButtonW = Minecraft.getInstance().font.width(ts.getName());
+                        }
+                    }
+                }
                 int filterButtonH = 12;
                 int filterButtonX = startX;
                 int filterButtonY = y - filterButtonH;
