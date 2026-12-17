@@ -66,7 +66,7 @@ public class MenuRow extends AbstractWidget {
 
         if (setting instanceof Feature) {
             if (((Feature) setting).isActivated())
-                graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_FEATURE_ACTIVATED);
+                graphics.fill(getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_BLUE_KUNG);
             else
                 graphics.fill(
                         getX(), getY(), getX() + this.width, getY() + this.height, Theme.COLOR_FEATURE_DEACTIVATED);
@@ -142,7 +142,7 @@ public class MenuRow extends AbstractWidget {
                 case KeybindSetting keybindSetting:
                     ScreenRectangle box = getKeybindSettingBox();
 
-                    graphics.fill(box.left(), box.top(), box.right(), box.bottom(), Theme.COLOR_FEATURE_ACTIVATED);
+                    graphics.fill(box.left(), box.top(), box.right(), box.bottom(), Theme.COLOR_BLUE_KUNG);
 
                     Component text;
                     if (isWaitingForKeypress) {

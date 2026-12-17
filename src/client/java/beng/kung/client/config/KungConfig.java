@@ -44,16 +44,11 @@ public class KungConfig {
     public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
     public static final GroupSetting groupSettingChatTabButtons =
             new GroupSetting("Chat Tab buttons", true, updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsParty =
-            new ToggleSetting("All Chat shows Party", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsGuild =
-            new ToggleSetting("All Chat shows Guild", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsDM =
-            new ToggleSetting("All Chat shows DM", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsCOOP =
-            new ToggleSetting("All Chat shows Co-op", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsOfficer =
-            new ToggleSetting("All Chat shows Officer", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsParty = new ToggleSetting("Party", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsGuild = new ToggleSetting("Guild", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsDM = new ToggleSetting("DM", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsCOOP = new ToggleSetting("Co-op", updateChatFilter);
+    public static final ToggleSetting toggleSettingAllChatShowsOfficer = new ToggleSetting("Officer", updateChatFilter);
     public static final NumberSetting numberSettingScrollDistance =
             new NumberSetting("Scroll distance", 1, 1, 20, true);
 

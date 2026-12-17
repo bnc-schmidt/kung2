@@ -2,16 +2,24 @@ package beng.kung.client.features.chatChannels;
 
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
+import beng.kung.client.config.Setting;
+import beng.kung.client.config.ToggleSetting;
+import beng.kung.client.ui.KungText;
 import beng.kung.client.ui.Theme;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -32,6 +40,49 @@ public class ChatChannelTabsOverlay {
         public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent navigationEvent) {
             return null;
         }
+    }
+
+    private static class FilterButton extends AbstractWidget {
+        public final ToggleSetting toggleSetting;
+
+        public FilterButton(int x, int y, int width, int height, ToggleSetting toggleSetting) {
+            super(x, y, width, height, Component.empty());
+            this.toggleSetting = toggleSetting;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            graphics.fill(getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
+            int size = 6;
+            int sizeDifference = 2;
+            int buttonX = (getX() + height / 2) - size / 2;
+            int buttonY = (getY() + height / 2) - size / 2;
+            graphics.fill(buttonX, buttonY, buttonX + size, buttonY + size, Theme.COLOR_WHITE);
+            if (toggleSetting.isActivated()) {
+                graphics.fill(
+                        buttonX + (sizeDifference / 2),
+                        buttonY + (sizeDifference / 2),
+                        buttonX + size - (sizeDifference / 2),
+                        buttonY + size - (sizeDifference / 2),
+                        Theme.COLOR_BLUE_KUNG);
+            }
+            KungText.text(
+                    graphics,
+                    Minecraft.getInstance().font,
+                    toggleSetting.getName(),
+                    getX() + 12,
+                    getY() + height / 2 + 1,
+                    Theme.COLOR_WHITE);
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            super.onClick(event, doubleClick);
+            toggleSetting.toggle();
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {}
     }
 
     private static Identifier TAB_BUTTON_PARTY,
@@ -105,6 +156,23 @@ public class ChatChannelTabsOverlay {
                                 tabButtonDM,
                                 tabButtonCOOP,
                                 tabButtonOfficer));
+                int filterButtonW = 120;
+                int filterButtonH = 12;
+                int filterButtonX = startX;
+                int filterButtonY = y - filterButtonH;
+                int counter = 0;
+                for (Setting s : KungConfig.groupSettingChatTabButtons.getChildren()) {
+                    if (s instanceof ToggleSetting ts) {
+                        Screens.getWidgets(screen)
+                                .add(new FilterButton(
+                                        filterButtonX,
+                                        filterButtonY - counter * filterButtonH,
+                                        filterButtonW,
+                                        filterButtonH,
+                                        ts));
+                        counter++;
+                    }
+                }
             }
         });
     }

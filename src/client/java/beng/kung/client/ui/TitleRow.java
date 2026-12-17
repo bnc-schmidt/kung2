@@ -26,7 +26,7 @@ public class TitleRow extends AbstractWidget {
                 getMessage(),
                 getX() + (Theme.COLUMN_WIDTH / 2),
                 getY() + Theme.TEXT_PADDING,
-                Theme.COLOR_FEATURE_ACTIVATED);
+                Theme.COLOR_BLUE_KUNG);
     }
 
     @Override
