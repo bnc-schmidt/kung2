@@ -21,4 +21,13 @@ public enum Channel {
         this.tickDelay = tickDelay;
         color = col;
     }
+
+    public static Channel getChannelFromName(String name) {
+        for (Channel c : values()) {
+            if (c.channelName.equals(name)) {
+                return c;
+            }
+        }
+        return null;
+    }
 }

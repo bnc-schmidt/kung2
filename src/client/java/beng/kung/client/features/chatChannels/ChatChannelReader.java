@@ -3,16 +3,11 @@ package beng.kung.client.features.chatChannels;
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.util.TextHelper;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,25 +21,6 @@ public class ChatChannelReader {
     private static Instant conversationEnd = null;
 
     public static void init() {
-        try {
-            Path path = FabricLoader.getInstance().getConfigDir().resolve("kung");
-            JsonObject json = JsonParser.parseString(Files.readString(path.resolve("chat_channel")))
-                    .getAsJsonObject();
-            String channel = json.get("channel").getAsString();
-            for (Channel c : Channel.values()) {
-                if (channel.equals(c.channelName)) {
-                    currentChatChannel = c;
-                }
-            }
-            if (currentChatChannel == Channel.DM) {
-                playerNameForDM = json.get("player").getAsString();
-                conversationEnd =
-                        Instant.ofEpochMilli(json.get("conversation_end").getAsLong());
-            }
-
-        } catch (Exception e) {
-            LOGGER.error(e.getMessage());
-        }
         ClientSendMessageEvents.CHAT.register(message -> {
             if (KungConfig.featChatChannels.isActivated()) {
                 messageSent(message);
@@ -134,19 +110,20 @@ public class ChatChannelReader {
         }
     }
 
+    public static void setCurrentChatChannel(Channel currentChatChannel) {
+        ChatChannelReader.currentChatChannel = currentChatChannel;
+    }
+
+    public static void setPlayerNameForDM(String playerNameForDM) {
+        ChatChannelReader.playerNameForDM = playerNameForDM;
+    }
+
+    public static void setConversationEnd(Instant conversationEnd) {
+        ChatChannelReader.conversationEnd = conversationEnd;
+    }
+
     private static void setChannel(Channel channel) {
         currentChatChannel = channel;
-        try {
-            Path path = FabricLoader.getInstance().getConfigDir().resolve("kung");
-            JsonObject json = new JsonObject();
-            json.addProperty("channel", currentChatChannel.channelName);
-            if (currentChatChannel == Channel.DM) {
-                json.addProperty("player", playerNameForDM);
-                json.addProperty("conversation_end", conversationEnd.toEpochMilli());
-            }
-            Files.writeString(path.resolve("chat_channel"), json.toString());
-        } catch (Exception e) {
-            LOGGER.error(e.getMessage());
-        }
+        KungConfig.save();
     }
 }

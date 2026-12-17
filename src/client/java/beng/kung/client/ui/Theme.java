@@ -13,6 +13,7 @@ public class Theme {
     public static final int COLOR_RED = 0xFFFF5555;
     public static final int COLOR_GREY = 0xFFAAAAAA;
     public static final int COLOR_DARK_GREY_TRANSPARENT = 0xEE17191B;
+    public static final int COLOR_DARK_GREY_TRANSPARENT_HOVERED = 0xCC3A4960;
 
     public static final int COLOR_PARTY = 0xFF0060FF;
     public static final int COLOR_GUILD = 0xFF55D655;

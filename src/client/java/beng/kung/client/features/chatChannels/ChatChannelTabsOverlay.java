@@ -63,7 +63,12 @@ public class ChatChannelTabsOverlay {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
+            if (isHovered) {
+                graphics.fill(
+                        getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT_HOVERED);
+            } else {
+                graphics.fill(getX(), getY(), getX() + width, getY() + height, Theme.COLOR_DARK_GREY_TRANSPARENT);
+            }
             int size = 6;
             int sizeDifference = 2;
             int buttonX = (getX() + height / 2) - size / 2;
@@ -90,6 +95,7 @@ public class ChatChannelTabsOverlay {
         public void onClick(MouseButtonEvent event, boolean doubleClick) {
             super.onClick(event, doubleClick);
             toggleSetting.toggle();
+            KungConfig.save();
         }
 
         @Override

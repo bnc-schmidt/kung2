@@ -1,6 +1,7 @@
 package beng.kung.client.config;
 
 import beng.kung.client.Channel;
+import beng.kung.client.features.chatChannels.ChatChannelReader;
 import beng.kung.client.features.chatChannels.ChatChannelTabs;
 import beng.kung.client.features.peekChat.PeekChat;
 import com.google.gson.Gson;
@@ -9,6 +10,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -104,6 +106,16 @@ public class KungConfig {
             }
         }
 
+        if (ChatChannelReader.getCurrentChatChannel() != null) {
+            root.addProperty("chat_channel", ChatChannelReader.getCurrentChatChannel().channelName);
+            if (ChatChannelReader.getCurrentChatChannel() == Channel.DM) {
+                root.addProperty("player", ChatChannelReader.getPlayerNameForDM());
+                root.addProperty(
+                        "conversation_end",
+                        ChatChannelReader.getConversationEnd().toEpochMilli());
+            }
+        }
+
         Gson gson = (new GsonBuilder()).setPrettyPrinting().create();
 
         Path path = FabricLoader.getInstance().getConfigDir().resolve("kung");
@@ -125,6 +137,19 @@ public class KungConfig {
             for (Category cat : categories) {
                 for (Feature feat : cat.getFeatures()) {
                     if (json.has(feat.getName())) feat.load(json.getAsJsonObject(feat.getName()));
+                }
+            }
+            if (json.has("chat_channel")) {
+                ChatChannelReader.setCurrentChatChannel(
+                        Channel.getChannelFromName(json.get("chat_channel").getAsString()));
+                if (ChatChannelReader.getCurrentChatChannel() == Channel.DM) {
+                    if (json.has("player")) {
+                        ChatChannelReader.setPlayerNameForDM(json.get("player").getAsString());
+                    }
+                    if (json.has("conversation_end")) {
+                        ChatChannelReader.setConversationEnd(Instant.ofEpochMilli(
+                                json.get("conversation_end").getAsLong()));
+                    }
                 }
             }
         } catch (Exception e) {
