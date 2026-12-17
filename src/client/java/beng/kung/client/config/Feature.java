@@ -3,12 +3,17 @@ package beng.kung.client.config;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class Feature extends ToggleSetting {
     private List<Setting> settings = new ArrayList<Setting>();
 
     public Feature(String name) {
         super(name);
+    }
+
+    public Feature(String name, Consumer<Integer> runOnToggle) {
+        super(name, runOnToggle);
     }
 
     public List<Setting> getSettings() {

@@ -40,9 +40,10 @@ public class KungConfig {
     public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
     public static final Feature featPeekChat = new Feature("Peek Chat");
     public static final KeybindSetting keybindSettingPeekChat = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
-    public static final Feature featChatChannels = new Feature("Chat Channels");
+    public static final Feature featChatChannels = new Feature("Chat Channels", updateChatFilter);
     public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
-    public static final ToggleSetting toggleSettingChatTabButtons = new ToggleSetting("Chat Tab buttons");
+    public static final ToggleSetting toggleSettingChatTabButtons =
+            new ToggleSetting("Chat Tab buttons", updateChatFilter);
     public static final ToggleSetting toggleSettingAllChatShowsParty =
             new ToggleSetting("All Chat shows Party", updateChatFilter);
     public static final ToggleSetting toggleSettingAllChatShowsGuild =

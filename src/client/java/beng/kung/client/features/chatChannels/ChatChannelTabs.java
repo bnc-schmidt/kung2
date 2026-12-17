@@ -18,9 +18,13 @@ public class ChatChannelTabs {
     public static void switchChannel(Channel channel) {
         selectedChannel = channel;
         Minecraft.getInstance().gui.hud.getChat().setVisibleMessageFilter(guiMessage -> {
+            if (!KungConfig.featChatChannels.isActivated() || !KungConfig.toggleSettingChatTabButtons.isActivated()) {
+                return true;
+            }
             boolean allChatSelected = selectedChannel == Channel.ALL;
             boolean selectedChannelNotFiltered;
-            switch (TextHelper.getChannel(guiMessage.content().getString())) {
+            Channel c = TextHelper.getChannel(guiMessage.content().getString());
+            switch (c) {
                 case PARTY -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsParty.isActivated();
                 case COOP -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsCOOP.isActivated();
                 case GUILD -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsGuild.isActivated();
@@ -28,8 +32,7 @@ public class ChatChannelTabs {
                 case DM -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsDM.isActivated();
                 default -> selectedChannelNotFiltered = false;
             }
-            boolean channelMatchesSelectedTab =
-                    TextHelper.getChannel(guiMessage.content().getString()) == selectedChannel;
+            boolean channelMatchesSelectedTab = c == selectedChannel;
             return (allChatSelected && selectedChannelNotFiltered) || channelMatchesSelectedTab;
         });
     }
