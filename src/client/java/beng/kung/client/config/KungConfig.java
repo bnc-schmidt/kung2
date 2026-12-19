@@ -44,6 +44,9 @@ public class KungConfig {
     public static final KeybindSetting keybindSettingPeekChat = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
     public static final Feature featChatChannels = new Feature("Chat Channels", updateChatFilter);
     public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
+    public static final NumberSetting numberSettingChatChannelOverlayPosX = new NumberSetting("x", 4, -200, 2000, true);
+    public static final NumberSetting numberSettingChatChannelOverlayPosY =
+            new NumberSetting("y", 450, -200, 1080, true);
     public static final GroupSetting groupSettingChatTabButtons =
             new GroupSetting("Chat Tab buttons", true, updateChatFilter);
     public static final ToggleSetting toggleSettingAllChatShowsParty = new ToggleSetting("Party", updateChatFilter);
@@ -84,6 +87,8 @@ public class KungConfig {
                 .add(featPeekChat.add(keybindSettingPeekChat).add(numberSettingScrollDistance))
                 .add(featChatChannels
                         .add(toggleSettingChatChannelOverlay.setActivated(true))
+                        .add(numberSettingChatChannelOverlayPosX)
+                        .add(numberSettingChatChannelOverlayPosY)
                         .add(groupSettingChatTabButtons
                                 .setActivated(true)
                                 .add(toggleSettingAllChatShowsParty.setActivated(true))

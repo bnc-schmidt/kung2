@@ -6,6 +6,7 @@ import beng.kung.client.config.Setting;
 import beng.kung.client.config.ToggleSetting;
 import beng.kung.client.ui.KungText;
 import beng.kung.client.ui.Theme;
+import beng.kung.client.util.ChatPatchesFixer;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -29,7 +30,7 @@ public class ChatChannelTabsOverlay {
     private static class ChannelTabButton extends ImageButton {
 
         public ChannelTabButton(int x, int y, int width, int height, WidgetSprites sprites, OnPress onPress) {
-            super(x, y, width, height, sprites, onPress);
+            super(x, ChatPatchesFixer.getChatHeightFixed(y), width, height, sprites, onPress);
         }
 
         @Override
@@ -47,7 +48,7 @@ public class ChatChannelTabsOverlay {
         public final ToggleSetting toggleSetting;
 
         public FilterButton(int x, int y, int width, int height, ToggleSetting toggleSetting) {
-            super(x, y, width, height, Component.empty());
+            super(x, ChatPatchesFixer.getChatHeightFixed(y), width, height, Component.empty());
             this.toggleSetting = toggleSetting;
         }
 

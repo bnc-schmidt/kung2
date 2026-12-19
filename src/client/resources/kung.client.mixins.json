@@ -6,6 +6,7 @@
 		"ConnectionMixin",
 		"HudMixin",
 		"ChatComponentMixin",
+		"ContextMenuMixin",
 		"MouseHandlerMixin"
 	],
 	"injectors": {

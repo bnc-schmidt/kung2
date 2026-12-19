@@ -56,13 +56,13 @@ public class ChatChannelOverlay {
                                         .withColor(currentChannel.color));
                             }
                         }
-                        int yTop = graphics.guiHeight() - 40;
-                        int yBottom = graphics.guiHeight() - 14;
-                        int x = 0;
+                        int yTop = (int) (KungConfig.numberSettingChatChannelOverlayPosY.getValue());
+                        int yBottom = yTop + 26;
+                        int x = (int) (KungConfig.numberSettingChatChannelOverlayPosX.getValue());
                         graphics.text(
                                 Minecraft.getInstance().font,
                                 channelTextComponent,
-                                Theme.TEXT_PADDING,
+                                x,
                                 (yTop + yBottom) / 2,
                                 Theme.COLOR_WHITE);
                     }
