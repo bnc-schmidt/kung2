@@ -22,18 +22,18 @@ public class ChatChannelTabs {
     }
 
     public static boolean isMessageShown(GuiMessage guiMessage) {
-        if (!KungConfig.featChatChannels.isActivated() || !KungConfig.groupSettingChatTabButtons.isActivated()) {
+        if (!KungConfig.CHAT_CHANNELS.isActivated() || !KungConfig.CHAT_TAB_BUTTONS.isActivated()) {
             return true;
         }
         boolean allChatSelected = selectedChannel == Channel.ALL;
         boolean selectedChannelNotFiltered;
         Channel c = TextHelper.getChannel(guiMessage.content().getString());
         switch (c) {
-            case PARTY -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsParty.isActivated();
-            case COOP -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsCOOP.isActivated();
-            case GUILD -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsGuild.isActivated();
-            case OFFICER -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsOfficer.isActivated();
-            case DM -> selectedChannelNotFiltered = KungConfig.toggleSettingAllChatShowsDM.isActivated();
+            case PARTY -> selectedChannelNotFiltered = KungConfig.ALL_CHAT_SHOWS_PARTY.isActivated();
+            case COOP -> selectedChannelNotFiltered = KungConfig.ALL_CHAT_SHOWS_COOP.isActivated();
+            case GUILD -> selectedChannelNotFiltered = KungConfig.ALL_CHAT_SHOWS_GUILD.isActivated();
+            case OFFICER -> selectedChannelNotFiltered = KungConfig.ALL_CHAT_SHOWS_OFFICER.isActivated();
+            case DM -> selectedChannelNotFiltered = KungConfig.ALL_CHAT_SHOWS_DM.isActivated();
             default -> selectedChannelNotFiltered = false;
         }
         boolean channelMatchesSelectedTab = c == selectedChannel;

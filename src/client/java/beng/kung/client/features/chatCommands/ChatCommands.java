@@ -21,7 +21,7 @@ public class ChatCommands {
 
     public ChatCommands() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (KungConfig.featChatCommands.isActivated()) {
+            if (KungConfig.CHAT_COMMANDS.isActivated()) {
                 try {
                     String cleanMsg = message.getString();
                     cleanMsg = cleanMsg.replaceAll("§.", "");
@@ -92,9 +92,7 @@ public class ChatCommands {
         }
 
         Matcher match = levelKeywordPattern.matcher(keyword);
-        if (match.matches()
-                && KungConfig.commandSettingCata.isActivated()
-                && KungConfig.commandSettingCata.isChannelEnabled(channel)) {
+        if (match.matches() && KungConfig.CMD_CATA.isActivated() && KungConfig.CMD_CATA.isChannelEnabled(channel)) {
             switch (match.group(1)) {
                 case "ca":
                     classAverageCommand(channel, recipient, Integer.parseInt(match.group(2)), target, flags);
@@ -136,50 +134,49 @@ public class ChatCommands {
 
         switch (keyword) {
             case "kung":
-                if (KungConfig.commandSettingKung.isActivated()
-                        && KungConfig.commandSettingKung.isChannelEnabled(channel)) {
+                if (KungConfig.CMD_KUNG.isActivated() && KungConfig.CMD_KUNG.isChannelEnabled(channel)) {
                     kungVersionCommand(channel, recipient);
                 }
                 break;
             case "yotp":
-                if (KungConfig.groupSettingYearlyEvents.isActivated()
-                        && KungConfig.commandSettingYOTP.isActivated()
-                        && KungConfig.commandSettingYOTP.isChannelEnabled(channel)) {
+                if (KungConfig.YEARLY_EVENTS.isActivated()
+                        && KungConfig.YOTP.isActivated()
+                        && KungConfig.YOTP.isChannelEnabled(channel)) {
                     specialEventCommand(channel, recipient, SpecialEvent.YOTP);
                 }
                 break;
             case "yotw":
-                if (KungConfig.groupSettingYearlyEvents.isActivated()
-                        && KungConfig.commandSettingYOTW.isActivated()
-                        && KungConfig.commandSettingYOTW.isChannelEnabled(channel)) {
+                if (KungConfig.YEARLY_EVENTS.isActivated()
+                        && KungConfig.YOTW.isActivated()
+                        && KungConfig.YOTW.isChannelEnabled(channel)) {
                     specialEventCommand(channel, recipient, SpecialEvent.YOTW);
                 }
                 break;
             case "yots":
-                if (KungConfig.groupSettingYearlyEvents.isActivated()
-                        && KungConfig.commandSettingYOTS.isActivated()
-                        && KungConfig.commandSettingYOTS.isChannelEnabled(channel)) {
+                if (KungConfig.YEARLY_EVENTS.isActivated()
+                        && KungConfig.YOTS.isActivated()
+                        && KungConfig.YOTS.isChannelEnabled(channel)) {
                     specialEventCommand(channel, recipient, SpecialEvent.YOTS);
                 }
                 break;
             case "jerry":
-                if (KungConfig.groupSettingSpecialMayors.isActivated()
-                        && KungConfig.commandSettingJerry.isActivated()
-                        && KungConfig.commandSettingJerry.isChannelEnabled(channel)) {
+                if (KungConfig.SPECIAL_MAYORS.isActivated()
+                        && KungConfig.JERRY.isActivated()
+                        && KungConfig.JERRY.isChannelEnabled(channel)) {
                     specialEventCommand(channel, recipient, SpecialEvent.JERRY);
                 }
                 break;
             case "derpy":
-                if (KungConfig.groupSettingSpecialMayors.isActivated()
-                        && KungConfig.commandSettingDerpy.isActivated()
-                        && KungConfig.commandSettingDerpy.isChannelEnabled(channel)) {
+                if (KungConfig.SPECIAL_MAYORS.isActivated()
+                        && KungConfig.DERPY.isActivated()
+                        && KungConfig.DERPY.isChannelEnabled(channel)) {
                     specialEventCommand(channel, recipient, SpecialEvent.DERPY);
                 }
                 break;
             case "scorp":
-                if (KungConfig.groupSettingSpecialMayors.isActivated()
-                        && KungConfig.commandSettingScorp.isActivated()
-                        && KungConfig.commandSettingScorp.isChannelEnabled(channel)) {
+                if (KungConfig.SPECIAL_MAYORS.isActivated()
+                        && KungConfig.SCORP.isActivated()
+                        && KungConfig.SCORP.isChannelEnabled(channel)) {
                     // specialEventCommand(channel, recipient, SpecialEvent.SCORP);
                     // SCORPIUS IS NO LONGER A CANDIDATE
                     KungChatter.sendMessageInChannel(
@@ -188,8 +185,7 @@ public class ChatCommands {
                 break;
             case "be":
             case "bestiary":
-                if (KungConfig.commandSettingBestiary.isActivated()
-                        && KungConfig.commandSettingBestiary.isChannelEnabled(channel)) {
+                if (KungConfig.CMD_BESTIARY.isActivated() && KungConfig.CMD_BESTIARY.isChannelEnabled(channel)) {
                     bestiaryCommand(channel, recipient, target, flags);
                 }
         }

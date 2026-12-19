@@ -19,14 +19,14 @@ public class ChatShortcuts {
         ClientCommandRegistrationCallback.EVENT.register(((dispatcher, buildContext) -> {
             for (Map.Entry<String, String> entry : shortcuts.entrySet()) {
                 dispatcher.register(ClientCommands.literal(entry.getKey())
-                        .requires(requirement -> KungConfig.featCommandShortcuts.isActivated())
+                        .requires(requirement -> KungConfig.COMMAND_SHORTCUTS.isActivated())
                         .executes(context -> {
                             Minecraft.getInstance().player.connection.sendCommand(entry.getValue());
                             return Command.SINGLE_SUCCESS;
                         }));
             }
             dispatcher.register(ClientCommands.literal("cc")
-                    .requires(requirement -> KungConfig.featCommandShortcuts.isActivated())
+                    .requires(requirement -> KungConfig.COMMAND_SHORTCUTS.isActivated())
                     .executes(context -> {
                         Minecraft.getInstance().player.connection.sendCommand("chat coop");
                         return Command.SINGLE_SUCCESS;

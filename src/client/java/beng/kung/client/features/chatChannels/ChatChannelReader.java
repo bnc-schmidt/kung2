@@ -22,12 +22,12 @@ public class ChatChannelReader {
 
     public static void init() {
         ClientSendMessageEvents.CHAT.register(message -> {
-            if (KungConfig.featChatChannels.isActivated()) {
+            if (KungConfig.CHAT_CHANNELS.isActivated()) {
                 messageSent(message);
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && KungConfig.featChatChannels.isActivated())
+            if (!overlay && KungConfig.CHAT_CHANNELS.isActivated())
                 extractCurrentChannelFromChatEcho(message.getString());
         });
     }

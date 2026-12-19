@@ -1,0 +1,46 @@
+package beng.kung.client.ui;
+
+import beng.kung.client.config.NumberSetting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.joml.Matrix3x2fStack;
+
+public abstract class KungHudElement {
+    protected NumberSetting posX, posY;
+
+    public KungHudElement(NumberSetting settingPosX, NumberSetting settingPosY) {
+        posX = settingPosX;
+        posY = settingPosY;
+    }
+
+    public abstract void draw(GuiGraphicsExtractor graphics);
+
+    public abstract boolean isVisible();
+
+    public abstract int getWidth();
+
+    public abstract int getHeight();
+
+    public void drawTranslated(GuiGraphicsExtractor graphics) {
+        Matrix3x2fStack matrix = graphics.pose();
+        matrix.pushMatrix();
+        matrix.translate(getPosX(), getPosY());
+        draw(graphics);
+        matrix.popMatrix();
+    }
+
+    public int getPosX() {
+        return (int) Math.round(posX.getValue());
+    }
+
+    public int getPosY() {
+        return (int) Math.round(posY.getValue());
+    }
+
+    public void setPosX(int newX) {
+        posX.setValue(newX);
+    }
+
+    public void setPosY(int newY) {
+        posY.setValue(newY);
+    }
+}

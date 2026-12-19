@@ -13,6 +13,11 @@ public class GroupSetting extends ToggleSetting {
         super(name);
     }
 
+    public GroupSetting(String name, boolean hideChildrenOnClose) {
+        super(name);
+        this.hideChildrenOnClose = hideChildrenOnClose;
+    }
+
     public GroupSetting(String name, boolean hideChildrenOnClose, Consumer<Integer> runOnToggle) {
         super(name, runOnToggle);
         this.hideChildrenOnClose = hideChildrenOnClose;

@@ -119,8 +119,8 @@ public class ChatChannelTabsOverlay {
         TAB_BUTTON_DM = Identifier.fromNamespaceAndPath("kung", "tab_dm");
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (KungConfig.featChatChannels.isActivated()
-                    && KungConfig.groupSettingChatTabButtons.isActivated()
+            if (KungConfig.CHAT_CHANNELS.isActivated()
+                    && KungConfig.CHAT_TAB_BUTTONS.isActivated()
                     && screen instanceof ChatScreen) {
                 int width = 20;
                 int startX = Theme.TEXT_PADDING;
@@ -176,7 +176,7 @@ public class ChatChannelTabsOverlay {
                                 tabButtonOfficer));
                 List<FilterButton> filterButtons = new ArrayList<>();
                 int filterButtonW = 0;
-                for (Setting s : KungConfig.groupSettingChatTabButtons.getChildren()) {
+                for (Setting s : KungConfig.CHAT_TAB_BUTTONS.getChildren()) {
                     if (s instanceof ToggleSetting ts) {
                         if (filterButtonW < Minecraft.getInstance().font.width(ts.getName())) {
                             filterButtonW = Minecraft.getInstance().font.width(ts.getName());
@@ -188,7 +188,7 @@ public class ChatChannelTabsOverlay {
                 int filterButtonX = startX;
                 int filterButtonY = y - filterButtonH;
                 int counter = 0;
-                for (Setting s : KungConfig.groupSettingChatTabButtons.getChildren()) {
+                for (Setting s : KungConfig.CHAT_TAB_BUTTONS.getChildren()) {
                     if (s instanceof ToggleSetting ts) {
                         filterButtons.add(new FilterButton(
                                 filterButtonX,

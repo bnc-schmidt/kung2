@@ -9,6 +9,7 @@ import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
 import beng.kung.client.features.peekChat.PeekChat;
+import beng.kung.client.ui.KungHudElementRegistry;
 import java.net.http.HttpClient;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -40,8 +41,10 @@ public class KungClient implements ClientModInitializer {
         CompletableFuture.runAsync(ServerSession::signIn, KungClient.EXECUTOR);
         PeekChat.init();
         ChatChannelReader.init();
-        ChatChannelOverlay.init();
         ChatChannelTabs.init();
         ChatChannelTabsOverlay.init();
+        KungHudElementRegistry.init();
+        KungHudElementRegistry.register(
+                new ChatChannelOverlay(KungConfig.CHAT_CHANNEL_OVERLAY_POS_X, KungConfig.CHAT_CHANNEL_OVERLAY_POS_Y));
     }
 }

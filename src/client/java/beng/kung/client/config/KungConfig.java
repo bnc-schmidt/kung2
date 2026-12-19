@@ -27,35 +27,32 @@ public class KungConfig {
         ChatChannelTabs.switchChannel(ChatChannelTabs.getSelectedChannel());
     };
 
-    public static final Feature featChatCommands = new Feature("Chat Commands");
-    public static final CommandSetting commandSettingKung = new CommandSetting("!kung");
-    public static final CommandSetting commandSettingBestiary = new CommandSetting("!be");
-    public static final CommandSetting commandSettingCata = new CommandSetting("Cata");
-    public static final GroupSetting groupSettingYearlyEvents = new GroupSetting("Yearly Events");
-    public static final CommandSetting commandSettingYOTP = new CommandSetting("YOTP");
-    public static final CommandSetting commandSettingYOTS = new CommandSetting("YOTS");
-    public static final CommandSetting commandSettingYOTW = new CommandSetting("YOTW");
-    public static final GroupSetting groupSettingSpecialMayors = new GroupSetting("Special Mayors");
-    public static final CommandSetting commandSettingJerry = new CommandSetting("Jerry");
-    public static final CommandSetting commandSettingDerpy = new CommandSetting("Derpy");
-    public static final CommandSetting commandSettingScorp = new CommandSetting("Scorpius");
-    public static final Feature featCommandShortcuts = new Feature("Command Shortcuts");
-    public static final Feature featPeekChat = new Feature("Peek Chat");
-    public static final KeybindSetting keybindSettingPeekChat = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
-    public static final Feature featChatChannels = new Feature("Chat Channels", updateChatFilter);
-    public static final ToggleSetting toggleSettingChatChannelOverlay = new ToggleSetting("Chat Channel Overlay");
-    public static final NumberSetting numberSettingChatChannelOverlayPosX = new NumberSetting("x", 4, -200, 2000, true);
-    public static final NumberSetting numberSettingChatChannelOverlayPosY =
-            new NumberSetting("y", 450, -200, 1080, true);
-    public static final GroupSetting groupSettingChatTabButtons =
-            new GroupSetting("Chat Tab buttons", true, updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsParty = new ToggleSetting("Party", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsGuild = new ToggleSetting("Guild", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsDM = new ToggleSetting("DM", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsCOOP = new ToggleSetting("Co-op", updateChatFilter);
-    public static final ToggleSetting toggleSettingAllChatShowsOfficer = new ToggleSetting("Officer", updateChatFilter);
-    public static final NumberSetting numberSettingScrollDistance =
-            new NumberSetting("Scroll distance", 1, 1, 20, true);
+    public static final Feature CHAT_COMMANDS = new Feature("Chat Commands");
+    public static final CommandSetting CMD_KUNG = new CommandSetting("!kung");
+    public static final CommandSetting CMD_BESTIARY = new CommandSetting("!be");
+    public static final CommandSetting CMD_CATA = new CommandSetting("Cata");
+    public static final GroupSetting YEARLY_EVENTS = new GroupSetting("Yearly Events");
+    public static final CommandSetting YOTP = new CommandSetting("YOTP");
+    public static final CommandSetting YOTS = new CommandSetting("YOTS");
+    public static final CommandSetting YOTW = new CommandSetting("YOTW");
+    public static final GroupSetting SPECIAL_MAYORS = new GroupSetting("Special Mayors");
+    public static final CommandSetting JERRY = new CommandSetting("Jerry");
+    public static final CommandSetting DERPY = new CommandSetting("Derpy");
+    public static final CommandSetting SCORP = new CommandSetting("Scorpius");
+    public static final Feature COMMAND_SHORTCUTS = new Feature("Command Shortcuts");
+    public static final Feature PEEK_CHAT = new Feature("Peek Chat");
+    public static final KeybindSetting KEYBIND_PEEK_CHAT = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
+    public static final Feature CHAT_CHANNELS = new Feature("Chat Channels", updateChatFilter);
+    public static final GroupSetting CHAT_CHANNEL_OVERLAY = new GroupSetting("Chat Channel Overlay", true);
+    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_X = new NumberSetting("x", 4, -200, 2000, true);
+    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_Y = new NumberSetting("y", 450, -200, 1080, true);
+    public static final GroupSetting CHAT_TAB_BUTTONS = new GroupSetting("Chat Tab buttons", true, updateChatFilter);
+    public static final ToggleSetting ALL_CHAT_SHOWS_PARTY = new ToggleSetting("Party", updateChatFilter);
+    public static final ToggleSetting ALL_CHAT_SHOWS_GUILD = new ToggleSetting("Guild", updateChatFilter);
+    public static final ToggleSetting ALL_CHAT_SHOWS_DM = new ToggleSetting("DM", updateChatFilter);
+    public static final ToggleSetting ALL_CHAT_SHOWS_COOP = new ToggleSetting("Co-op", updateChatFilter);
+    public static final ToggleSetting ALL_CHAT_SHOWS_OFFICER = new ToggleSetting("Officer", updateChatFilter);
+    public static final NumberSetting SCROLL_DISTANCE = new NumberSetting("Scroll distance", 1, 1, 20, true);
 
     public static void init() {
         categories.add(new Category("Dungeons"));
@@ -63,39 +60,40 @@ public class KungConfig {
         categories.add(new Category("Farming"));
         categories.add(new Category("Combat"));
         categories.add(new Category("Util")
-                .add(featChatCommands
+                .add(CHAT_COMMANDS
                         .add(new ToggleSetting(Channel.PARTY.channelName).setActivated(true))
                         .add(new ToggleSetting(Channel.GUILD.channelName).setActivated(true))
                         .add(new ToggleSetting(Channel.ALL.channelName))
                         .add(new ToggleSetting(Channel.DM.channelName))
                         .add(new ToggleSetting(Channel.COOP.channelName))
                         .add(new ToggleSetting(Channel.OFFICER.channelName))
-                        .add(commandSettingKung.setActivated(true))
-                        .add(commandSettingBestiary.setActivated(true))
-                        .add(commandSettingCata.setActivated(true))
-                        .add(groupSettingYearlyEvents
-                                .add(commandSettingYOTP.setActivated(true))
-                                .add(commandSettingYOTW.setActivated(true))
-                                .add(commandSettingYOTS.setActivated(true))
+                        .add(CMD_KUNG.setActivated(true))
+                        .add(CMD_BESTIARY.setActivated(true))
+                        .add(CMD_CATA.setActivated(true))
+                        .add(YEARLY_EVENTS
+                                .add(YOTP.setActivated(true))
+                                .add(YOTW.setActivated(true))
+                                .add(YOTS.setActivated(true))
                                 .setActivated(true))
-                        .add(groupSettingSpecialMayors
-                                .add(commandSettingJerry.setActivated(true))
-                                .add(commandSettingDerpy.setActivated(true))
-                                .add(commandSettingScorp.setActivated(true))
+                        .add(SPECIAL_MAYORS
+                                .add(JERRY.setActivated(true))
+                                .add(DERPY.setActivated(true))
+                                .add(SCORP.setActivated(true))
                                 .setActivated(true)))
-                .add(featCommandShortcuts)
-                .add(featPeekChat.add(keybindSettingPeekChat).add(numberSettingScrollDistance))
-                .add(featChatChannels
-                        .add(toggleSettingChatChannelOverlay.setActivated(true))
-                        .add(numberSettingChatChannelOverlayPosX)
-                        .add(numberSettingChatChannelOverlayPosY)
-                        .add(groupSettingChatTabButtons
+                .add(COMMAND_SHORTCUTS)
+                .add(PEEK_CHAT.add(KEYBIND_PEEK_CHAT).add(SCROLL_DISTANCE))
+                .add(CHAT_CHANNELS
+                        .add(CHAT_CHANNEL_OVERLAY
                                 .setActivated(true)
-                                .add(toggleSettingAllChatShowsParty.setActivated(true))
-                                .add(toggleSettingAllChatShowsGuild.setActivated(true))
-                                .add(toggleSettingAllChatShowsDM.setActivated(true))
-                                .add(toggleSettingAllChatShowsCOOP.setActivated(true))
-                                .add(toggleSettingAllChatShowsOfficer.setActivated(true)))));
+                                .add(CHAT_CHANNEL_OVERLAY_POS_X)
+                                .add(CHAT_CHANNEL_OVERLAY_POS_Y))
+                        .add(CHAT_TAB_BUTTONS
+                                .setActivated(true)
+                                .add(ALL_CHAT_SHOWS_PARTY.setActivated(true))
+                                .add(ALL_CHAT_SHOWS_GUILD.setActivated(true))
+                                .add(ALL_CHAT_SHOWS_DM.setActivated(true))
+                                .add(ALL_CHAT_SHOWS_COOP.setActivated(true))
+                                .add(ALL_CHAT_SHOWS_OFFICER.setActivated(true)))));
         load();
     }
 

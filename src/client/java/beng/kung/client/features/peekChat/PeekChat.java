@@ -59,7 +59,7 @@ public class PeekChat {
     }
 
     public static boolean isPeeking() {
-        return peeking && KungConfig.featPeekChat.isActivated();
+        return peeking && KungConfig.PEEK_CHAT.isActivated();
     }
 
     private static void afterKeyRelease(Screen screen) {}
@@ -68,7 +68,7 @@ public class PeekChat {
 
     public static void scroll(double mouseWheelScrolledDistance) {
         Minecraft.getInstance().gui.hud.getChat().scrollChat((int)
-                (KungConfig.numberSettingScrollDistance.getValue() * mouseWheelScrolledDistance));
+                (KungConfig.SCROLL_DISTANCE.getValue() * mouseWheelScrolledDistance));
     }
 
     public static void resetScrollHeight() {
