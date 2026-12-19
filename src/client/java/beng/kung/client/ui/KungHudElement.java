@@ -1,15 +1,18 @@
 package beng.kung.client.ui;
 
 import beng.kung.client.config.NumberSetting;
+import beng.kung.client.config.ToggleSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2fStack;
 
 public abstract class KungHudElement {
     protected NumberSetting posX, posY;
+    protected ToggleSetting parent;
 
-    public KungHudElement(NumberSetting settingPosX, NumberSetting settingPosY) {
+    public KungHudElement(ToggleSetting parentSetting, NumberSetting settingPosX, NumberSetting settingPosY) {
         posX = settingPosX;
         posY = settingPosY;
+        parent = parentSetting;
     }
 
     public abstract void draw(GuiGraphicsExtractor graphics);
@@ -34,6 +37,20 @@ public abstract class KungHudElement {
 
     public int getPosY() {
         return (int) Math.round(posY.getValue());
+    }
+
+    public boolean isEnabled() {
+        ToggleSetting tempParent = parent;
+        boolean isActivated = tempParent.isActivated();
+        if (tempParent.getParent() != null) {
+            do {
+                tempParent = tempParent.getParent();
+                if (!tempParent.isActivated()) {
+                    isActivated = false;
+                }
+            } while (isActivated && tempParent.getParent() != null);
+        }
+        return isActivated;
     }
 
     public void setPosX(int newX) {

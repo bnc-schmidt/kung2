@@ -2,7 +2,6 @@ package beng.kung.client.features.chatChannels;
 
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;
-import beng.kung.client.config.NumberSetting;
 import beng.kung.client.ui.KungHudElement;
 import beng.kung.client.ui.Theme;
 import java.time.Duration;
@@ -15,8 +14,11 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class ChatChannelOverlay extends KungHudElement {
 
-    public ChatChannelOverlay(NumberSetting settingPosX, NumberSetting settingPosY) {
-        super(settingPosX, settingPosY);
+    public ChatChannelOverlay() {
+        super(
+                KungConfig.CHAT_CHANNEL_OVERLAY,
+                KungConfig.CHAT_CHANNEL_OVERLAY_POS_X,
+                KungConfig.CHAT_CHANNEL_OVERLAY_POS_Y);
     }
 
     @Override

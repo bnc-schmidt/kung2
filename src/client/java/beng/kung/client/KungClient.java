@@ -44,7 +44,6 @@ public class KungClient implements ClientModInitializer {
         ChatChannelTabs.init();
         ChatChannelTabsOverlay.init();
         KungHudElementRegistry.init();
-        KungHudElementRegistry.register(
-                new ChatChannelOverlay(KungConfig.CHAT_CHANNEL_OVERLAY_POS_X, KungConfig.CHAT_CHANNEL_OVERLAY_POS_Y));
+        KungHudElementRegistry.register(new ChatChannelOverlay());
     }
 }

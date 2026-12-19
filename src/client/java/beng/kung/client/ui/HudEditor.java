@@ -17,7 +17,7 @@ public class HudEditor extends KungScreen {
 
     public void init() {
         for (KungHudElement khe : KungHudElementRegistry.getRegisteredHudElements()) {
-            super.addRenderableWidget(new KungHudWidget(khe));
+            if (khe.isEnabled()) super.addRenderableWidget(new KungHudWidget(khe));
         }
     }
 
