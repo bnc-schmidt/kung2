@@ -1,10 +1,12 @@
 package beng.kung.client.mixins;
 
 import beng.kung.client.ServerTicks;
+import beng.kung.client.features.performanceOverlay.PerformanceTracker;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,6 +18,8 @@ public class ConnectionMixin {
     private void channelRead0(ChannelHandlerContext context, Packet<?> packet, CallbackInfo info) {
         if (packet instanceof ClientboundPingPacket) {
             ServerTicks.onTick();
+        } else if (packet instanceof ClientboundPongResponsePacket) {
+            PerformanceTracker.pingResponse(((ClientboundPongResponsePacket) packet).time());
         }
     }
 }

@@ -53,8 +53,20 @@ public class KungConfig {
     public static final ToggleSetting ALL_CHAT_SHOWS_COOP = new ToggleSetting("Co-op", updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_OFFICER = new ToggleSetting("Officer", updateChatFilter);
     public static final NumberSetting SCROLL_DISTANCE = new NumberSetting("Scroll distance", 1, 1, 20, true);
+    public static final Feature PERFORMANCE_HUD = new Feature("Performance Hud");
+    public static final NumberSetting PERFORMANCE_HUD_POS_X = new NumberSetting("x", 0, -200, 2000);
+    public static final NumberSetting PERFORMANCE_HUD_POS_Y = new NumberSetting("y", 0, -200, 1080);
+    public static final ToggleSetting GRAPH_FPS = new ToggleSetting("Graph Fps");
+    public static final ToggleSetting GRAPH_TPS = new ToggleSetting("Graph Tps");
+    public static final ToggleSetting GRAPH_PING = new ToggleSetting("Graph Ping");
+    public static final NumberSetting PERFORMANCE_REFRESH_RATE =
+            new NumberSetting("Refresh Rate (ticks)", 5, 1, 20, true);
 
     public static void init() {
+        // CATEGORY
+        // FEATURE
+        // SETTINGS
+        // SUB SETTINGS
         categories.add(new Category("Dungeons"));
         categories.add(new Category("Foraging"));
         categories.add(new Category("Farming"));
@@ -93,7 +105,14 @@ public class KungConfig {
                                 .add(ALL_CHAT_SHOWS_GUILD.setActivated(true))
                                 .add(ALL_CHAT_SHOWS_DM.setActivated(true))
                                 .add(ALL_CHAT_SHOWS_COOP.setActivated(true))
-                                .add(ALL_CHAT_SHOWS_OFFICER.setActivated(true)))));
+                                .add(ALL_CHAT_SHOWS_OFFICER.setActivated(true))))
+                .add(PERFORMANCE_HUD
+                        .add(PERFORMANCE_HUD_POS_X)
+                        .add(PERFORMANCE_HUD_POS_Y)
+                        .add(GRAPH_FPS)
+                        .add(GRAPH_PING)
+                        .add(GRAPH_TPS)
+                        .add(PERFORMANCE_REFRESH_RATE)));
         load();
     }
 

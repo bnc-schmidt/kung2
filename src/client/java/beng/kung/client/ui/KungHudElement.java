@@ -41,8 +41,8 @@ public abstract class KungHudElement {
 
     public boolean isEnabled() {
         ToggleSetting tempParent = parent;
-        boolean isActivated = tempParent.isActivated();
-        if (tempParent.getParent() != null) {
+        boolean isActivated = (tempParent != null) && tempParent.isActivated();
+        if (tempParent != null && tempParent.getParent() != null) {
             do {
                 tempParent = tempParent.getParent();
                 if (!tempParent.isActivated()) {
