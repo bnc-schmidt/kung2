@@ -44,8 +44,8 @@ public class KungConfig {
     public static final KeybindSetting KEYBIND_PEEK_CHAT = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
     public static final Feature CHAT_CHANNELS = new Feature("Chat Channels", updateChatFilter);
     public static final GroupSetting CHAT_CHANNEL_OVERLAY = new GroupSetting("Chat Channel Overlay", true);
-    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_X = new NumberSetting("x", 4, -200, 2000, true);
-    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_Y = new NumberSetting("y", 450, -200, 1080, true);
+    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_X = new NumberSetting("x", 0, -200, 2000, true);
+    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_Y = new NumberSetting("y", 0, -200, 1080, true);
     public static final GroupSetting CHAT_TAB_BUTTONS = new GroupSetting("Chat Tab buttons", true, updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_PARTY = new ToggleSetting("Party", updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_GUILD = new ToggleSetting("Guild", updateChatFilter);
