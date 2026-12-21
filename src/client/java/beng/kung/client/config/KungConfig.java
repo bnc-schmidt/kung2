@@ -56,6 +56,10 @@ public class KungConfig {
     public static final Feature PERFORMANCE_HUD = new Feature("Performance Hud");
     public static final NumberSetting PERFORMANCE_HUD_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting PERFORMANCE_HUD_POS_Y = new NumberSetting("y", 0, -200, 1080);
+    public static final ToggleSetting SHOW_FPS = new ToggleSetting("Show Fps");
+    public static final ToggleSetting SHOW_TPS = new ToggleSetting("Show Tps");
+    public static final ToggleSetting SHOW_PING = new ToggleSetting("Show Ping");
+    public static final GroupSetting GRAPHS = new GroupSetting("Graphs", true);
     public static final ToggleSetting GRAPH_FPS = new ToggleSetting("Graph Fps");
     public static final ToggleSetting GRAPH_TPS = new ToggleSetting("Graph Tps");
     public static final ToggleSetting GRAPH_PING = new ToggleSetting("Graph Ping");
@@ -109,9 +113,12 @@ public class KungConfig {
                 .add(PERFORMANCE_HUD
                         .add(PERFORMANCE_HUD_POS_X)
                         .add(PERFORMANCE_HUD_POS_Y)
-                        .add(GRAPH_FPS)
-                        .add(GRAPH_PING)
-                        .add(GRAPH_TPS)
+                        .add(SHOW_TPS.setActivated(true))
+                        .add(SHOW_FPS.setActivated(true))
+                        .add(SHOW_PING.setActivated(true))
+                        .add(GRAPHS.add(GRAPH_TPS.setActivated(true))
+                                .add(GRAPH_FPS)
+                                .add(GRAPH_PING))
                         .add(PERFORMANCE_REFRESH_RATE)));
         load();
     }
