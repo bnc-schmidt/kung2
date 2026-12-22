@@ -49,8 +49,8 @@ public class ChatChannelReader {
         } else if (msg.contains(": ")) {
             String[] msgParts = msg.split(": ", 2);
             if (msgParts.length > 1) {
-                String playerName = Minecraft.getInstance().player.getName().getString();
                 if (!lastSentMessage.isEmpty() && msgParts[1].equals(lastSentMessage)) {
+                    String playerName = Minecraft.getInstance().player.getName().getString();
                     if (msgParts[0].contains(playerName)) {
                         if (msgParts[0].startsWith("Guild > ")) {
                             setChannel(Channel.GUILD);

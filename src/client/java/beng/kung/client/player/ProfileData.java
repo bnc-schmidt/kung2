@@ -73,8 +73,13 @@ public class ProfileData {
         if (profiles == null) {
             return null;
         }
-        JsonArray profileArray =
-                JsonParser.parseString(profiles).getAsJsonObject().getAsJsonArray("profiles");
+        JsonArray profileArray = null;
+        JsonElement jse = JsonParser.parseString(profiles).getAsJsonObject().get("profiles");
+        if (jse instanceof JsonArray) {
+            profileArray = jse.getAsJsonArray();
+        } else {
+            return null;
+        }
         for (JsonElement profile : profileArray) {
             JsonObject selectedProfile = profile.getAsJsonObject();
             if (profileName.isEmpty()) {

@@ -11,6 +11,7 @@ import beng.kung.client.features.kungCommands.KungCommands;
 import beng.kung.client.features.peekChat.PeekChat;
 import beng.kung.client.features.performanceOverlay.PerformanceHud;
 import beng.kung.client.features.performanceOverlay.PerformanceTracker;
+import beng.kung.client.player.Sacks;
 import beng.kung.client.ui.KungHudElementRegistry;
 import java.net.http.HttpClient;
 import java.util.concurrent.CompletableFuture;
@@ -49,5 +50,6 @@ public class KungClient implements ClientModInitializer {
         KungHudElementRegistry.register(new ChatChannelOverlay());
         KungHudElementRegistry.register(new PerformanceHud());
         PerformanceTracker.init();
+        Sacks.init();
     }
 }

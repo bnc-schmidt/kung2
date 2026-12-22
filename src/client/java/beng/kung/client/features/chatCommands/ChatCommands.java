@@ -12,7 +12,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -283,19 +282,8 @@ public class ChatCommands {
     public void classAverageCommand(
             Channel channel, String recipient, int level, String target, Map<String, String> flags) {
         String response = "";
-        if (target == null) {
-            target = Minecraft.getInstance().player.getName().getString();
-        }
-        String UUID = ProfileData.getUUID(target);
-        if (UUID == null) {
-            response += "Couldn't find player " + target;
-            KungChatter.sendMessageInChannel(response, channel, recipient);
-            return;
-        }
-        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        JsonObject profile = getProfileObject(target, channel, recipient, flags);
         if (profile == null) {
-            response += target + " has no profile with that name";
-            KungChatter.sendMessageInChannel(response, channel, recipient);
             return;
         }
         String floor = flags.getOrDefault("floor", "m7");
@@ -370,19 +358,8 @@ public class ChatCommands {
 
     public void cataCommand(Channel channel, String recipient, int level, String target, Map<String, String> flags) {
         String response = "";
-        if (target == null) {
-            target = Minecraft.getInstance().player.getName().getString();
-        }
-        String UUID = ProfileData.getUUID(target);
-        if (UUID == null) {
-            response += "Couldn't find player " + target;
-            KungChatter.sendMessageInChannel(response, channel, recipient);
-            return;
-        }
-        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        JsonObject profile = getProfileObject(target, channel, recipient, flags);
         if (profile == null) {
-            response += target + " has no profile with that name";
-            KungChatter.sendMessageInChannel(response, channel, recipient);
             return;
         }
         String floor = flags.getOrDefault("floor", "m7");
@@ -394,19 +371,8 @@ public class ChatCommands {
     public void classLevelCommand(
             Channel channel, String recipient, String className, int level, String target, Map<String, String> flags) {
         String response = "";
-        if (target == null) {
-            target = Minecraft.getInstance().player.getName().getString();
-        }
-        String UUID = ProfileData.getUUID(target);
-        if (UUID == null) {
-            response += "Couldn't find player " + target;
-            KungChatter.sendMessageInChannel(response, channel, recipient);
-            return;
-        }
-        JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
+        JsonObject profile = getProfileObject(target, channel, recipient, flags);
         if (profile == null) {
-            response += target + " has no profile with that name";
-            KungChatter.sendMessageInChannel(response, channel, recipient);
             return;
         }
         String floor = flags.getOrDefault("floor", "m7");
@@ -423,22 +389,40 @@ public class ChatCommands {
 
     public void bestiaryCommand(Channel channel, String recipient, String target, Map<String, String> flags) {
         String response = "";
-        String UUID = ProfileData.getUUID(flags.get("player_name"));
-        if (UUID == null) {
-            response += "Couldn't find player " + flags.get("player_name");
-            KungChatter.sendMessageInChannel(response, channel, recipient);
+        if (flags.get("player_name") == null) {
+            KungChatter.sendMessageInChannel("Correct usage: !be <mob_name> [-player_name]", channel, recipient);
             return;
+        }
+        JsonObject profile = getProfileObject(flags.get("player_name"), channel, recipient, flags);
+        if (profile == null) {
+            return;
+        }
+        String bestiaryProgress = ProfileData.getBestiaryProgress(profile, target);
+        if (bestiaryProgress.startsWith(" | ")) {
+            response += flags.get("player_name");
+        }
+        response += ProfileData.getBestiaryProgress(profile, target);
+
+        KungChatter.sendMessageInChannel(response, channel, recipient);
+    }
+
+    private String getUUID(String target, Channel channel, String recipient) {
+        String UUID = ProfileData.getUUID(target);
+        if (UUID == null) {
+            KungChatter.sendMessageInChannel("Couldn't find player " + target, channel, recipient);
+        }
+        return UUID;
+    }
+
+    private JsonObject getProfileObject(String target, Channel channel, String recipient, Map<String, String> flags) {
+        String UUID = getUUID(target, channel, recipient);
+        if (UUID == null) {
+            return null;
         }
         JsonObject profile = ProfileData.getProfile(UUID, flags.getOrDefault("profile", ""));
         if (profile == null) {
-            response += flags.get("player_name") + " has no profile with that name";
-            KungChatter.sendMessageInChannel(response, channel, recipient);
-            return;
+            KungChatter.sendMessageInChannel(target + " has no profile with that name", channel, recipient);
         }
-        if (target != null) {
-            response += flags.get("player_name") + ProfileData.getBestiaryProgress(profile, target);
-        }
-
-        KungChatter.sendMessageInChannel(response, channel, recipient);
+        return profile;
     }
 }
