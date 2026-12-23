@@ -41,11 +41,11 @@ public class KungConfig {
     public static final CommandSetting SCORP = new CommandSetting("Scorpius");
     public static final Feature COMMAND_SHORTCUTS = new Feature("Command Shortcuts");
     public static final Feature PEEK_CHAT = new Feature("Peek Chat");
-    public static final KeybindSetting KEYBIND_PEEK_CHAT = new KeybindSetting("Peek Chat", PeekChat.KEYBIND_NAME);
+    public static final KeybindSetting KEYBIND_PEEK_CHAT = new KeybindSetting("Peek Chat", PeekChat.PEEK_CHAT_KEYBIND);
     public static final Feature CHAT_CHANNELS = new Feature("Chat Channels", updateChatFilter);
     public static final GroupSetting CHAT_CHANNEL_OVERLAY = new GroupSetting("Chat Channel Overlay", true);
     public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_X = new NumberSetting("x", 0, -200, 2000, true);
-    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_Y = new NumberSetting("y", 0, -200, 1080, true);
+    public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_Y = new NumberSetting("y", 0, -200, 2000, true);
     public static final GroupSetting CHAT_TAB_BUTTONS = new GroupSetting("Chat Tab buttons", true, updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_PARTY = new ToggleSetting("Party", updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_GUILD = new ToggleSetting("Guild", updateChatFilter);
@@ -55,7 +55,7 @@ public class KungConfig {
     public static final NumberSetting SCROLL_DISTANCE = new NumberSetting("Scroll distance", 1, 1, 20, true);
     public static final Feature PERFORMANCE_HUD = new Feature("Performance Hud");
     public static final NumberSetting PERFORMANCE_HUD_POS_X = new NumberSetting("x", 0, -200, 2000);
-    public static final NumberSetting PERFORMANCE_HUD_POS_Y = new NumberSetting("y", 0, -200, 1080);
+    public static final NumberSetting PERFORMANCE_HUD_POS_Y = new NumberSetting("y", 0, -200, 2000);
     public static final ToggleSetting SHOW_FPS = new ToggleSetting("Show Fps");
     public static final ToggleSetting SHOW_TPS = new ToggleSetting("Show Tps");
     public static final ToggleSetting SHOW_PING = new ToggleSetting("Show Ping");
@@ -65,6 +65,9 @@ public class KungConfig {
     public static final ToggleSetting GRAPH_PING = new ToggleSetting("Graph Ping");
     public static final NumberSetting PERFORMANCE_REFRESH_RATE =
             new NumberSetting("Refresh Rate (ticks)", 5, 1, 20, true);
+    public static final Feature SACK_TRACKER = new Feature("Sack Tracker");
+    public static final NumberSetting SACK_TRACKER_POS_X = new NumberSetting("x", 0, -200, 2000);
+    public static final NumberSetting SACK_TRACKER_POS_Y = new NumberSetting("y", 0, -200, 2000);
 
     public static void init() {
         // CATEGORY
@@ -119,7 +122,8 @@ public class KungConfig {
                         .add(GRAPHS.add(GRAPH_TPS.setActivated(true))
                                 .add(GRAPH_FPS)
                                 .add(GRAPH_PING))
-                        .add(PERFORMANCE_REFRESH_RATE)));
+                        .add(PERFORMANCE_REFRESH_RATE))
+                .add(SACK_TRACKER.add(SACK_TRACKER_POS_X).add(SACK_TRACKER_POS_Y)));
         load();
     }
 

@@ -1,6 +1,6 @@
 package beng.kung.client.features.peekChat;
 
-import beng.kung.Kung;
+import beng.kung.client.KungClient;
 import beng.kung.client.config.KungConfig;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,20 +17,18 @@ import org.slf4j.LoggerFactory;
 
 public class PeekChat {
     public static final Logger LOGGER = LoggerFactory.getLogger(PeekChat.class);
-    public static final String KEYBIND_NAME = "key.kung.peek_chat";
-    public static KeyMapping.Category CATEGORY;
+    public static final String PEEK_CHAT_KEYBIND = "key.kung.peek_chat";
     public static KeyMapping peekKey;
     private static boolean peeking = false;
     private static boolean wasPeeking = false;
 
     public static void init() {
-        CATEGORY = KeyMapping.Category.register(Kung.id("kung_keybinds"));
 
         peekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                KEYBIND_NAME, // The translation key for the key mapping.
+                PEEK_CHAT_KEYBIND, // The translation key for the key mapping.
                 InputConstants.Type.KEYBOARD, // The type of the keybinding.
                 InputConstants.KEY_Z, // The keycode of the key.
-                PeekChat.CATEGORY // The category of the mapping.
+                KungClient.CATEGORY // The category of the mapping.
                 ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

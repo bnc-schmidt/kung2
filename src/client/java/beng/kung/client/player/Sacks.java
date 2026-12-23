@@ -1,11 +1,14 @@
 package beng.kung.client.player;
 
+import beng.kung.client.util.TextHelper;
 import java.util.HashMap;
 import java.util.List;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -15,9 +18,9 @@ import org.slf4j.LoggerFactory;
 public class Sacks {
     public static final Logger LOGGER = LoggerFactory.getLogger(Sacks.class);
 
-    public record SackItem(String name, String id, int amount) {}
+    public record SackItem(Component name, String id, int amount) {}
 
-    public static HashMap<String, SackItem> sackItems = new HashMap<>();
+    public static HashMap<String, HashMap<String, SackItem>> sackItemsPerProfile = new HashMap<>();
 
     public static void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
@@ -34,21 +37,22 @@ public class Sacks {
                             for (Component line : lines) {
                                 if (line.getString().startsWith("Stored: ")) {
                                     CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
-                                    sackItems.put(
-                                            slot.getItem().getHoverName().getString(),
-                                            new SackItem(
+                                    getSackMap()
+                                            .put(
                                                     slot.getItem()
                                                             .getHoverName()
                                                             .getString(),
-                                                    customData != null
-                                                            ? customData
-                                                                    .copyTag()
-                                                                    .getStringOr("id", "")
-                                                            : "",
-                                                    Integer.parseInt(line.getString()
-                                                            .replace("Stored: ", "")
-                                                            .split("/")[0]
-                                                            .replace(",", ""))));
+                                                    new SackItem(
+                                                            slot.getItem().getHoverName(),
+                                                            customData != null
+                                                                    ? customData
+                                                                            .copyTag()
+                                                                            .getStringOr("id", "")
+                                                                    : "",
+                                                            Integer.parseInt(line.getString()
+                                                                    .replace("Stored: ", "")
+                                                                    .split("/")[0]
+                                                                    .replace(",", ""))));
                                 }
                             }
                         }
@@ -56,5 +60,60 @@ public class Sacks {
                 }
             }
         });
+
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (TextHelper.cleanMessage(message.getString()).startsWith("[Sacks]")) {
+                List<Component> messageContents = message.toFlatList();
+                boolean added = false;
+                boolean removed = false;
+                for (Component component : messageContents) {
+                    if (component.getStyle().getHoverEvent() == null) {
+                        continue;
+                    }
+                    HoverEvent hoverText = component.getStyle().getHoverEvent();
+                    if (hoverText instanceof HoverEvent.ShowText(Component value)) {
+                        String[] itemLines = value.getString().split("\n");
+                        for (String itemLine : itemLines) {
+                            itemLine = itemLine.replaceFirst(" \\(.+ Sack\\)", "")
+                                    .strip()
+                                    .replace(",", "");
+                            if (itemLine.equals("Added items:")) {
+                                if (added) break;
+                                added = true;
+                            } else if (itemLine.equals("Removed items:")) {
+                                if (removed) break;
+                                removed = true;
+                            }
+                            if (!itemLine.startsWith("+") && !itemLine.startsWith("-")) {
+                                continue;
+                            }
+                            String[] amountAndItem = itemLine.split(" ", 2);
+                            int amount = Integer.parseInt(amountAndItem[0]);
+                            String item = amountAndItem[1];
+                            if (getSackMap().containsKey(item)) {
+                                getSackMap()
+                                        .put(
+                                                item,
+                                                new Sacks.SackItem(
+                                                        getSackMap().get(item).name(),
+                                                        getSackMap().get(item).id(),
+                                                        getSackMap().get(item).amount() + amount));
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    public static HashMap<String, SackItem> getSackMapFromProfile(String profileID) {
+        if (!sackItemsPerProfile.containsKey(profileID)) {
+            sackItemsPerProfile.put(profileID, new HashMap<>());
+        }
+        return sackItemsPerProfile.get(profileID);
+    }
+
+    public static HashMap<String, SackItem> getSackMap() {
+        return getSackMapFromProfile(ProfileTracker.getCurrentProfileID());
     }
 }

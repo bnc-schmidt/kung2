@@ -9,17 +9,19 @@ public class Theme {
 
     public static final int COLOR_BLUE_KUNG = 0xFF3498DB;
     public static final int COLOR_BLUE_KUNG_HOVERED = 0xFF5DADE2;
-    public static final int COLOR_WHITE = 0xFFFFFFFF;
     public static final int COLOR_LIGHT_BLUE = 0xFF55FFFF;
     public static final int COLOR_GREEN = 0xFF55FF55;
+    public static final int COLOR_YELLOW = 0xFFFFFF55;
     public static final int COLOR_ORANGE = 0xFFFFAA00;
     public static final int COLOR_RED = 0xFFFF5555;
+    public static final int COLOR_DEEP_RED = 0xFFAD3F1A;
+    public static final int COLOR_WHITE = 0xFFFFFFFF;
     public static final int COLOR_GREY = 0xFFAAAAAA;
     public static final int COLOR_DARK_GREY_TRANSPARENT = 0xEE17191B;
     public static final int COLOR_DARK_GREY_TRANSPARENT_HOVERED = 0xCC3A4960;
     public static final int COLOR_BLACK_TRANSPARENT = 0x60000000;
 
-    public static final int COLOR_PARTY = 0xFF0060FF;
+    public static final int COLOR_PARTY = 0xFF459BFF;
     public static final int COLOR_GUILD = 0xFF55D655;
     public static final int COLOR_OFFICER = 0xFF00AAAA;
     public static final int COLOR_ALL = 0xFFFFFF55;
