@@ -1,5 +1,6 @@
 package beng.kung.client.player;
 
+import beng.kung.client.features.sackTracker.SackTracker;
 import beng.kung.client.util.TextHelper;
 import java.util.HashMap;
 import java.util.List;
@@ -98,6 +99,7 @@ public class Sacks {
                                                         getSackMap().get(item).name(),
                                                         getSackMap().get(item).id(),
                                                         getSackMap().get(item).amount() + amount));
+                                SackTracker.saveTrackedItems();
                             }
                         }
                     }
