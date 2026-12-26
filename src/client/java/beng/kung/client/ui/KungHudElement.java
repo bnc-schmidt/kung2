@@ -3,6 +3,7 @@ package beng.kung.client.ui;
 import beng.kung.client.config.NumberSetting;
 import beng.kung.client.config.ToggleSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Matrix3x2fStack;
 
@@ -77,6 +78,10 @@ public abstract class KungHudElement {
     }
 
     public boolean mouseClicked(MouseButtonEvent event) {
+        return false;
+    }
+
+    public boolean keyPressed(KeyEvent event) {
         return false;
     }
 }

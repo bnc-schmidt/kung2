@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -85,7 +86,23 @@ public class SackTrackerHud extends KungHudElement {
                 break;
             }
         }
+        return used;
+    }
 
+    /// @param event
+    /// @return
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        super.keyPressed(event);
+        boolean used = false;
+        for (SackTrackerEntry entry : SackTracker.getTrackedItems()) {
+            if (entry.selected) {
+                if (entry.keyPressed(event)) {
+                    used = true;
+                }
+                break;
+            }
+        }
         return used;
     }
 }

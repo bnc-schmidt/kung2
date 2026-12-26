@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -41,6 +42,17 @@ public class KungHudElementRegistry {
                         }
                     }
                     return canMinecraftHaveTheClick;
+                });
+                ScreenKeyboardEvents.allowKeyPress(screen).register((screen1, event) -> {
+                    boolean canMinecraftHaveTheKeyPress = true;
+                    for (KungHudElement khe : registeredHudElements) {
+                        if (khe.showInInventory() && khe.isVisible()) {
+                            if (khe.keyPressed(event)) {
+                                canMinecraftHaveTheKeyPress = false;
+                            }
+                        }
+                    }
+                    return canMinecraftHaveTheKeyPress;
                 });
                 ScreenEvents.afterBackground(screen).register((screen1, graphics, mouseX, mouseY, tickProgress) -> {
                     for (KungHudElement khe : registeredHudElements) {
