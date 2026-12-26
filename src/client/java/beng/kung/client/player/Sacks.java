@@ -206,13 +206,11 @@ public class Sacks {
                     if (KungConfig.SACK_TRACKER_SOUND.isActivated()) {
                         SoundManager sounds = Minecraft.getInstance().getSoundManager();
                         float g = 1.059f;
-                        float c_ = 1.414f;
-                        float e_ = 1.782f;
+                        float c = 1.414f;
+                        float e = 1.782f;
                         sounds.playDelayed(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), g, 1.0f), 0);
-                        sounds.playDelayed(
-                                SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), c_, 1.0f), 3);
-                        sounds.playDelayed(
-                                SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), e_, 1.0f), 5);
+                        sounds.playDelayed(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), c, 1.0f), 3);
+                        sounds.playDelayed(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), e, 1.0f), 5);
                     }
                 }
             }
