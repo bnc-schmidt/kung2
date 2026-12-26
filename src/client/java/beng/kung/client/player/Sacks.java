@@ -3,7 +3,10 @@ package beng.kung.client.player;
 import beng.kung.client.InstanceTracker;
 import beng.kung.client.KungClient;
 import beng.kung.client.ServerSession;
+import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.sackTracker.SackTracker;
+import beng.kung.client.features.sackTracker.SackTrackerEntry;
+import beng.kung.client.ui.Theme;
 import beng.kung.client.util.JsonHelper;
 import beng.kung.client.util.TextHelper;
 import com.google.gson.JsonObject;
@@ -12,11 +15,16 @@ import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -45,44 +53,26 @@ public class Sacks {
                             }
                             List<Component> lines = lore.lines();
                             for (Component line : lines) {
-                                if (line.getString().trim().startsWith("Amount: ")) {
+                                if (line.getString().trim().startsWith("Amount: ")
+                                        || line.getString().startsWith("Stored: ")) {
                                     CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
-                                    getSackMap()
-                                            .put(
-                                                    slot.getItem()
-                                                            .getHoverName()
-                                                            .getString(),
-                                                    new SackItem(
-                                                            slot.getItem().getHoverName(),
-                                                            customData != null
-                                                                    ? customData
-                                                                            .copyTag()
-                                                                            .getStringOr("id", "")
-                                                                    : "",
-                                                            Integer.parseInt(line.getString()
-                                                                    .trim()
-                                                                    .replace("Amount: ", "")
-                                                                    .split("/")[0]
-                                                                    .replace(",", ""))));
+                                    Component name = slot.getItem().getHoverName();
+                                    String id = customData != null
+                                            ? customData.copyTag().getStringOr("id", "")
+                                            : "";
+                                    String amountString = line.getString()
+                                            .trim()
+                                            .replace("Amount: ", "")
+                                            .replace("Stored: ", "")
+                                            .split("/")[0]
+                                            .replace(",", "");
+                                    int amount = Integer.parseInt(amountString);
+                                    if (getSackMap().containsKey(name.getString())) {
+                                        changeItemAmount(name.getString(), amount);
+                                    } else {
+                                        getSackMap().put(name.getString(), new SackItem(name, id, amount));
+                                    }
                                     break;
-                                } else if (line.getString().startsWith("Stored: ")) {
-                                    CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
-                                    getSackMap()
-                                            .put(
-                                                    slot.getItem()
-                                                            .getHoverName()
-                                                            .getString(),
-                                                    new SackItem(
-                                                            slot.getItem().getHoverName(),
-                                                            customData != null
-                                                                    ? customData
-                                                                            .copyTag()
-                                                                            .getStringOr("id", "")
-                                                                    : "",
-                                                            Integer.parseInt(line.getString()
-                                                                    .replace("Stored: ", "")
-                                                                    .split("/")[0]
-                                                                    .replace(",", ""))));
                                 }
                             }
                         }
@@ -125,13 +115,7 @@ public class Sacks {
                                 item = item.substring(item.indexOf(" ", 4) + 1) + "s";
                             }
                             if (getSackMap().containsKey(item)) {
-                                getSackMap()
-                                        .put(
-                                                item,
-                                                new SackItem(
-                                                        getSackMap().get(item).name(),
-                                                        getSackMap().get(item).id(),
-                                                        getSackMap().get(item).amount() + amount));
+                                changeItemAmount(item, getSackMap().get(item).amount() + amount);
                                 SackTracker.saveTrackedItems();
                             }
                         }
@@ -173,8 +157,8 @@ public class Sacks {
                     JsonHelper.getValueFromJsonObject(profileObject, path).getAsJsonObject();
 
             // Use data to fix wrong sack tracker information
-            HashMap<String, SackItem> sackItems =
-                    getSackMapFromProfile(profileObject.get("profile_id").getAsString());
+            String profileID = profileObject.get("profile_id").getAsString();
+            HashMap<String, SackItem> sackItems = getSackMapFromProfile(profileID);
             Minecraft.getInstance().execute(() -> {
                 sackItems.forEach((itemHoverName, sackItem) -> {
                     if (itemHoverName.matches(".+ Gemstones")) {
@@ -190,18 +174,48 @@ public class Sacks {
                                                 .getAsInt()
                                         * 80
                                 + lastApiResponse.get("FINE_" + itemID + "_GEM").getAsInt() * 6400;
-                        sackItems.put(itemHoverName, new SackItem(sackItem.name, sackItem.id, amount));
+                        changeItemAmount(itemHoverName, amount, profileID);
                     } else if (lastApiResponse.get(sackItem.id) != null) {
-                        sackItems.put(
-                                itemHoverName,
-                                new SackItem(
-                                        sackItem.name,
-                                        sackItem.id,
-                                        lastApiResponse.get(sackItem.id).getAsInt()));
+                        changeItemAmount(
+                                itemHoverName, lastApiResponse.get(sackItem.id).getAsInt(), profileID);
                     }
                 });
                 SackTracker.saveTrackedItems();
             });
         });
+    }
+
+    public static void changeItemAmount(String itemName, int newAmount) {
+        changeItemAmount(itemName, newAmount, ProfileTracker.getCurrentProfileID());
+    }
+
+    public static void changeItemAmount(String itemName, int newAmount, String profileID) {
+        SackItem oldItem = getSackMapFromProfile(profileID).get(itemName);
+        getSackMapFromProfile(profileID).put(itemName, new SackItem(oldItem.name, oldItem.id, newAmount));
+        List<SackTrackerEntry> trackedItems = SackTracker.getTrackedItems();
+        for (SackTrackerEntry entry : trackedItems) {
+            if (entry.itemName.equals(itemName)) {
+                if (newAmount >= entry.goalAmount && (oldItem.amount < entry.goalAmount)) {
+                    if (KungConfig.SACK_TRACKER_TITLE.isActivated()) {
+                        MutableComponent title = Component.empty();
+                        title.append(oldItem.name);
+                        title.append(" completed!").withColor(Theme.COLOR_GREEN).withStyle(ChatFormatting.BOLD);
+                        Minecraft.getInstance().gui.hud.setTimes(10, 30, 20);
+                        Minecraft.getInstance().gui.hud.setTitle(title);
+                    }
+                    if (KungConfig.SACK_TRACKER_SOUND.isActivated()) {
+                        SoundManager sounds = Minecraft.getInstance().getSoundManager();
+                        float g = 1.059f;
+                        float c_ = 1.414f;
+                        float e_ = 1.782f;
+                        sounds.playDelayed(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), g, 1.0f), 0);
+                        sounds.playDelayed(
+                                SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), c_, 1.0f), 3);
+                        sounds.playDelayed(
+                                SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), e_, 1.0f), 5);
+                    }
+                }
+            }
+        }
     }
 }

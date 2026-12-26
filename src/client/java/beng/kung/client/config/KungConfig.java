@@ -68,6 +68,8 @@ public class KungConfig {
     public static final Feature SACK_TRACKER = new Feature("Sack Tracker");
     public static final NumberSetting SACK_TRACKER_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting SACK_TRACKER_POS_Y = new NumberSetting("y", 0, -200, 2000);
+    public static final ToggleSetting SACK_TRACKER_TITLE = new ToggleSetting("Title on goal completed");
+    public static final ToggleSetting SACK_TRACKER_SOUND = new ToggleSetting("Sound on goal completed");
 
     public static void init() {
         // CATEGORY
@@ -123,7 +125,11 @@ public class KungConfig {
                                 .add(GRAPH_FPS)
                                 .add(GRAPH_PING))
                         .add(PERFORMANCE_REFRESH_RATE))
-                .add(SACK_TRACKER.add(SACK_TRACKER_POS_X).add(SACK_TRACKER_POS_Y)));
+                .add(SACK_TRACKER
+                        .add(SACK_TRACKER_POS_X)
+                        .add(SACK_TRACKER_POS_Y)
+                        .add(SACK_TRACKER_TITLE.setActivated(true))
+                        .add(SACK_TRACKER_SOUND.setActivated(true))));
         load();
     }
 
