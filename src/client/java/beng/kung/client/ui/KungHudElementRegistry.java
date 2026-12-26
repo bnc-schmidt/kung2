@@ -5,6 +5,9 @@ import static net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 
 public class KungHudElementRegistry {
@@ -16,11 +19,26 @@ public class KungHudElementRegistry {
                 Identifier.fromNamespaceAndPath("kung", "kung_hud_element"),
                 (graphics, deltaTracker) -> {
                     for (KungHudElement khe : registeredHudElements) {
+                        if (khe.showInInventory()
+                                && Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen) {
+                            continue;
+                        }
                         if (khe.isVisible()) {
                             khe.drawTranslated(graphics);
                         }
                     }
                 });
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof AbstractContainerScreen) {
+                ScreenEvents.afterBackground(screen).register((screen1, graphics, mouseX, mouseY, tickProgress) -> {
+                    for (KungHudElement khe : registeredHudElements) {
+                        if (khe.showInInventory() && khe.isVisible()) {
+                            khe.drawTranslated(graphics);
+                        }
+                    }
+                });
+            }
+        });
     }
 
     public static List<KungHudElement> getRegisteredHudElements() {

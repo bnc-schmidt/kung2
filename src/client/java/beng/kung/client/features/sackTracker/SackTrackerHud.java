@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 public class SackTrackerHud extends KungHudElement {
 
     public SackTrackerHud() {
-        super(KungConfig.SACK_TRACKER, KungConfig.SACK_TRACKER_POS_X, KungConfig.SACK_TRACKER_POS_Y);
+        super(KungConfig.SACK_TRACKER, KungConfig.SACK_TRACKER_POS_X, KungConfig.SACK_TRACKER_POS_Y, true);
     }
 
     /// @param graphics
@@ -38,7 +38,7 @@ public class SackTrackerHud extends KungHudElement {
             graphics.text(
                     Minecraft.getInstance().font,
                     component,
-                    0,
+                    4,
                     entry * Minecraft.getInstance().font.lineHeight,
                     Theme.COLOR_WHITE);
             entry++;

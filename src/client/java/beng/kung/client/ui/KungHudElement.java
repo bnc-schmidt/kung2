@@ -8,6 +8,7 @@ import org.joml.Matrix3x2fStack;
 public abstract class KungHudElement {
     protected NumberSetting posX, posY;
     protected ToggleSetting parent;
+    protected boolean showInInventory = false;
 
     public KungHudElement(ToggleSetting parentSetting, NumberSetting settingPosX, NumberSetting settingPosY) {
         posX = settingPosX;
@@ -15,9 +16,22 @@ public abstract class KungHudElement {
         parent = parentSetting;
     }
 
+    public KungHudElement(
+            ToggleSetting parentSetting,
+            NumberSetting settingPosX,
+            NumberSetting settingPosY,
+            boolean showInInventory) {
+        this(parentSetting, settingPosX, settingPosY);
+        this.showInInventory = showInInventory;
+    }
+
     public abstract void draw(GuiGraphicsExtractor graphics);
 
     public abstract boolean isVisible();
+
+    public boolean showInInventory() {
+        return showInInventory;
+    }
 
     public abstract int getWidth();
 

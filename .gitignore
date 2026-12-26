@@ -2,6 +2,7 @@
 
 .gradle/
 build/
+libs - Verknüpfung.lnk
 out/
 classes/
 

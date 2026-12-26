@@ -13,7 +13,6 @@ public class PerformanceTracker {
     private static double tps = 0;
     private static volatile int ping = 0;
     private static ArrayDeque<TpsPoll> tpsPolls = new ArrayDeque<>();
-    private static double worstTps = 20;
     private static AtomicInteger worstPing = new AtomicInteger(0);
     private static int worstFps = 100000;
 
@@ -60,7 +59,7 @@ public class PerformanceTracker {
             if (KungConfig.PERFORMANCE_HUD.isActivated()) {
                 // TPS
                 tpsPolls.addLast(new TpsPoll(ServerTicks.getTicks(), Util.getMillis()));
-                while ((Util.getMillis() - tpsPolls.peekFirst().millis) > 1000) {
+                while ((Util.getMillis() - tpsPolls.peekFirst().millis) > 2000) {
                     tpsPolls.poll();
                 }
 
@@ -69,13 +68,11 @@ public class PerformanceTracker {
                 if (Minecraft.getInstance().getConnection() != null) {
                     Minecraft.getInstance().getConnection().send(pingPacket);
                 }
-                if (getTps() < worstTps) worstTps = getTps();
                 if (getFps() < worstFps) worstFps = getFps();
                 if (performanceHistory.isEmpty() || (Util.getMillis() - performanceHistory.peekLast().millis) >= 250) {
                     int temp = worstPing.getAndSet(0);
                     performanceHistory.add(
-                            new PerformanceInstance(worstTps, (temp == 0) ? ping : temp, worstFps, Util.getMillis()));
-                    worstTps = 20;
+                            new PerformanceInstance(getTps(), (temp == 0) ? ping : temp, worstFps, Util.getMillis()));
                     worstFps = 100000;
                 }
                 while (performanceHistory.size() >= 120) {

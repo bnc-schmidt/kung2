@@ -156,7 +156,7 @@ public class KungConfig {
             Files.createDirectories(path);
             Files.writeString(path.resolve("kung.json"), gson.toJson(root));
         } catch (Exception e) {
-            LOGGER.error("Exception when trying to save config: " + e);
+            LOGGER.error("Exception when trying to save config.", e);
         }
     }
 
@@ -186,7 +186,7 @@ public class KungConfig {
                 }
             }
         } catch (Exception e) {
-            LOGGER.error("Exception when trying to load config: " + e);
+            LOGGER.error("Exception when trying to load config.", e);
         }
     }
 }

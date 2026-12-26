@@ -2,6 +2,7 @@ package beng.kung.client.player;
 
 import beng.kung.client.KungClient;
 import beng.kung.client.ServerSession;
+import beng.kung.client.util.JsonHelper;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -101,20 +102,8 @@ public class ProfileData {
         return null;
     }
 
-    public static JsonElement getValueFromProfile(JsonObject profileObject, String pathToValue) {
-        String[] partsOfThePath = pathToValue.split("\\.");
-        JsonElement current = profileObject;
-        for (String part : partsOfThePath) {
-            if (current == null || !current.isJsonObject()) {
-                return null;
-            }
-            current = current.getAsJsonObject().get(part);
-        }
-        return current;
-    }
-
     public static List<CompoundTag> getItemsFromProfile(JsonObject profileObject, String pathToItems) {
-        JsonElement encodedItems = getValueFromProfile(profileObject, pathToItems);
+        JsonElement encodedItems = JsonHelper.getValueFromJsonObject(profileObject, pathToItems);
         if (encodedItems == null) {
             return List.of();
         }
@@ -144,9 +133,11 @@ public class ProfileData {
         }
         JsonElement classXPElement;
         if (!className.equals("catacombs")) {
-            classXPElement = getValueFromProfile(profileObject, "dungeons.player_classes." + className + ".experience");
+            classXPElement = JsonHelper.getValueFromJsonObject(
+                    profileObject, "dungeons.player_classes." + className + ".experience");
         } else {
-            classXPElement = getValueFromProfile(profileObject, "dungeons.dungeon_types." + className + ".experience");
+            classXPElement = JsonHelper.getValueFromJsonObject(
+                    profileObject, "dungeons.dungeon_types." + className + ".experience");
         }
         double xpOwned = (classXPElement == null) ? 0 : classXPElement.getAsDouble();
         double xpLeft = Dungeons.getXPNeededForLevel(level) - xpOwned;
@@ -191,11 +182,15 @@ public class ProfileData {
         // Essence perk
         JsonElement perkLevel =
                 switch (className) {
-                    case "archer" -> getValueFromProfile(profileObject, "player_data.perks.toxophilite");
-                    case "berserk" -> getValueFromProfile(profileObject, "player_data.perks.unbridled_rage");
-                    case "healer" -> getValueFromProfile(profileObject, "player_data.perks.heart_of_gold");
-                    case "mage" -> getValueFromProfile(profileObject, "player_data.perks.cold_efficiency");
-                    case "tank" -> getValueFromProfile(profileObject, "player_data.perks.diamond_in_the_rough");
+                    case "archer" -> JsonHelper.getValueFromJsonObject(profileObject, "player_data.perks.toxophilite");
+                    case "berserk" ->
+                        JsonHelper.getValueFromJsonObject(profileObject, "player_data.perks.unbridled_rage");
+                    case "healer" ->
+                        JsonHelper.getValueFromJsonObject(profileObject, "player_data.perks.heart_of_gold");
+                    case "mage" ->
+                        JsonHelper.getValueFromJsonObject(profileObject, "player_data.perks.cold_efficiency");
+                    case "tank" ->
+                        JsonHelper.getValueFromJsonObject(profileObject, "player_data.perks.diamond_in_the_rough");
                     default -> null;
                 };
         if (perkLevel != null) {
@@ -203,13 +198,15 @@ public class ProfileData {
         }
 
         // Graduate Shard
-        JsonElement graduateShard = getValueFromProfile(profileObject, "attributes.stacks.catacombs_graduate");
+        JsonElement graduateShard =
+                JsonHelper.getValueFromJsonObject(profileObject, "attributes.stacks.catacombs_graduate");
         if (graduateShard != null && !className.equals("catacombs")) {
             modifiers += Attributes.getLevelFromShardCount(graduateShard.getAsInt(), 3) * 0.02;
         }
 
         // Explorer Shard
-        JsonElement explorerShard = getValueFromProfile(profileObject, "attributes.stacks.catacombs_explorer");
+        JsonElement explorerShard =
+                JsonHelper.getValueFromJsonObject(profileObject, "attributes.stacks.catacombs_explorer");
         if (explorerShard != null && className.equals("catacombs")) {
             modifiers += Attributes.getLevelFromShardCount(explorerShard.getAsInt(), 3) * 0.01;
         }
@@ -218,10 +215,10 @@ public class ProfileData {
         JsonElement completions = null;
         if (className.equals("catacombs")) {
             if (floor.startsWith("f")) {
-                completions = getValueFromProfile(
+                completions = JsonHelper.getValueFromJsonObject(
                         profileObject, "dungeons.dungeon_types.catacombs.tier_completions." + floor.charAt(1));
             } else if (floor.startsWith("m")) {
-                completions = getValueFromProfile(
+                completions = JsonHelper.getValueFromJsonObject(
                         profileObject, "dungeons.dungeon_types.master_catacombs.tier_completions." + floor.charAt(1));
             }
             if (completions != null) {
@@ -257,7 +254,7 @@ public class ProfileData {
     }
 
     public static String getBestiaryProgress(JsonObject profileObject, String bestiaryQuery) {
-        JsonElement bestiaryKills = getValueFromProfile(profileObject, "bestiary.kills");
+        JsonElement bestiaryKills = JsonHelper.getValueFromJsonObject(profileObject, "bestiary.kills");
 
         if (bestiaryData == null) {
             try {

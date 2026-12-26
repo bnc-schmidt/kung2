@@ -34,10 +34,8 @@ public class PeekChat {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (PeekChat.peekKey.isDown() && !wasPeeking) {
                 peeking = true;
-                LOGGER.info("peeking");
             } else if (!PeekChat.peekKey.isDown() && wasPeeking) {
                 peeking = false;
-                LOGGER.info("no peeking");
                 resetScrollHeight();
             }
             wasPeeking = PeekChat.peekKey.isDown();

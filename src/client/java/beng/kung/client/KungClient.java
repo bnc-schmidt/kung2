@@ -61,5 +61,6 @@ public class KungClient implements ClientModInitializer {
         PerformanceTracker.init();
         Sacks.init();
         SackTracker.init();
+        InstanceTracker.init();
     }
 }

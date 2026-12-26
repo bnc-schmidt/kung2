@@ -147,7 +147,7 @@ public class ServerSession {
                             + " when reading KungServer respone to \"" + path + "\"");
             }
         } catch (Exception e) {
-            LOGGER.error("Exception when reading KungServer respone to \"" + path + "\"");
+            LOGGER.error("Exception when reading KungServer respone to \"" + path + "\"", e);
         }
         return null;
     }

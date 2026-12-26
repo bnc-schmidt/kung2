@@ -1,11 +1,18 @@
 package beng.kung.client.player;
 
+import beng.kung.client.InstanceTracker;
+import beng.kung.client.KungClient;
+import beng.kung.client.ServerSession;
 import beng.kung.client.features.sackTracker.SackTracker;
+import beng.kung.client.util.JsonHelper;
 import beng.kung.client.util.TextHelper;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -23,6 +30,8 @@ public class Sacks {
 
     public static HashMap<String, HashMap<String, SackItem>> sackItemsPerProfile = new HashMap<>();
 
+    private static JsonObject lastApiResponse = null;
+
     public static void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof AbstractContainerScreen<?> container) {
@@ -36,7 +45,28 @@ public class Sacks {
                             }
                             List<Component> lines = lore.lines();
                             for (Component line : lines) {
-                                if (line.getString().startsWith("Stored: ")) {
+                                if (line.getString().trim().startsWith("Amount: ")) {
+                                    CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
+                                    getSackMap()
+                                            .put(
+                                                    slot.getItem()
+                                                            .getHoverName()
+                                                            .getString(),
+                                                    new SackItem(
+                                                            slot.getItem().getHoverName(),
+                                                            customData != null
+                                                                    ? customData
+                                                                            .copyTag()
+                                                                            .getStringOr("id", "")
+                                                                    : "",
+                                                            Integer.parseInt(line.getString()
+                                                                    .trim()
+                                                                    .replace("Amount: ", "")
+                                                                    .split("/")[0]
+                                                                    .replace(",", ""))));
+                                    LOGGER.info("test");
+                                    break;
+                                } else if (line.getString().startsWith("Stored: ")) {
                                     CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
                                     getSackMap()
                                             .put(
@@ -91,11 +121,15 @@ public class Sacks {
                             String[] amountAndItem = itemLine.split(" ", 2);
                             int amount = Integer.parseInt(amountAndItem[0]);
                             String item = amountAndItem[1];
+                            if (item.matches(".*(Rough|Flawed|Fine).*Gemstone")) {
+                                amount *= (item.contains("Rough") ? 1 : (item.contains("Flawed") ? 80 : 6400));
+                                item = item.substring(item.indexOf(" ", 4) + 1) + "s";
+                            }
                             if (getSackMap().containsKey(item)) {
                                 getSackMap()
                                         .put(
                                                 item,
-                                                new Sacks.SackItem(
+                                                new SackItem(
                                                         getSackMap().get(item).name(),
                                                         getSackMap().get(item).id(),
                                                         getSackMap().get(item).amount() + amount));
@@ -106,6 +140,7 @@ public class Sacks {
                 }
             }
         });
+        InstanceTracker.register(Sacks::fetchSackApiData);
     }
 
     public static HashMap<String, SackItem> getSackMapFromProfile(String profileID) {
@@ -117,5 +152,57 @@ public class Sacks {
 
     public static HashMap<String, SackItem> getSackMap() {
         return getSackMapFromProfile(ProfileTracker.getCurrentProfileID());
+    }
+
+    public static void fetchSackApiData() {
+        KungClient.EXECUTOR.execute(() -> {
+            String sackData = ServerSession.get(
+                    "/hypixel/sacks?uuid=" + Minecraft.getInstance().getUser().getProfileId());
+            JsonObject profileObject = JsonParser.parseString(sackData)
+                    .getAsJsonObject()
+                    .get("profiles")
+                    .getAsJsonArray()
+                    .get(0)
+                    .getAsJsonObject();
+            String path = "members."
+                    + Minecraft.getInstance()
+                            .getUser()
+                            .getProfileId()
+                            .toString()
+                            .replace("-", "") + ".inventory.sacks_counts";
+            lastApiResponse =
+                    JsonHelper.getValueFromJsonObject(profileObject, path).getAsJsonObject();
+
+            // Use data to fix wrong sack tracker information
+            HashMap<String, SackItem> sackItems =
+                    getSackMapFromProfile(profileObject.get("profile_id").getAsString());
+            Minecraft.getInstance().execute(() -> {
+                sackItems.forEach((itemHoverName, sackItem) -> {
+                    if (itemHoverName.matches(".+ Gemstones")) {
+                        int amount = 0;
+                        String itemID = itemHoverName
+                                .substring(0, itemHoverName.indexOf(" "))
+                                .toUpperCase();
+                        amount += lastApiResponse
+                                        .get("ROUGH_" + itemID + "_GEM")
+                                        .getAsInt()
+                                + lastApiResponse
+                                                .get("FLAWED_" + itemID + "_GEM")
+                                                .getAsInt()
+                                        * 80
+                                + lastApiResponse.get("FINE_" + itemID + "_GEM").getAsInt() * 6400;
+                        sackItems.put(itemHoverName, new SackItem(sackItem.name, sackItem.id, amount));
+                    } else if (lastApiResponse.get(sackItem.id) != null) {
+                        sackItems.put(
+                                itemHoverName,
+                                new SackItem(
+                                        sackItem.name,
+                                        sackItem.id,
+                                        lastApiResponse.get(sackItem.id).getAsInt()));
+                    }
+                });
+                SackTracker.saveTrackedItems();
+            });
+        });
     }
 }
