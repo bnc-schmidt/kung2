@@ -22,7 +22,7 @@ public class KungHudWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        hudElement.drawTranslated(graphics);
+        hudElement.drawTranslated(graphics, mouseX, mouseY);
         graphics.outline(getX() - 1, getY() - 1, width + 2, height + 2, Theme.COLOR_GREY);
     }
 

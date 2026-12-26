@@ -9,7 +9,9 @@ import com.google.gson.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -26,7 +28,7 @@ public class SackTracker {
     public static final Logger LOGGER = LoggerFactory.getLogger(SackTracker.class);
     public static final String SACK_TRACKER_FILE = "sack_tracker_data.json";
 
-    private static LinkedHashMap<String, LinkedHashMap<String, Integer>> listPerProfile = new LinkedHashMap<>();
+    private static LinkedHashMap<String, List<SackTrackerEntry>> listPerProfile = new LinkedHashMap<>();
     public static final String SACK_TRACKER_KEYBIND = "key.kung.sack_tracker_toggle_tracking";
     public static KeyMapping trackKey;
 
@@ -53,23 +55,26 @@ public class SackTracker {
     }
 
     public static void toggleTracking(ItemStack item) {
-        LinkedHashMap<String, Integer> list = getTrackedItems();
+        List<SackTrackerEntry> list = getTrackedItems();
 
-        if (list.containsKey(item.getHoverName().getString())) {
-            list.remove(item.getHoverName().getString());
-        } else {
-            list.put(item.getHoverName().getString(), -1);
+        if (!list.removeIf(sackTrackerEntry -> item.getHoverName().getString().equals(sackTrackerEntry.itemName))) {
+            list.add(new SackTrackerEntry(item.getHoverName().getString(), -1));
         }
         saveTrackedItems();
     }
 
-    public static LinkedHashMap<String, Integer> getTrackedItems() {
+    public static void remove(SackTrackerEntry entry) {
+        getTrackedItems().remove(entry);
+        saveTrackedItems();
+    }
+
+    public static List<SackTrackerEntry> getTrackedItems() {
         if (ProfileTracker.getCurrentProfileID() == null) {
-            return new LinkedHashMap<>();
+            return new ArrayList<>();
         }
-        LinkedHashMap<String, Integer> list = listPerProfile.get(ProfileTracker.getCurrentProfileID());
+        List<SackTrackerEntry> list = listPerProfile.get(ProfileTracker.getCurrentProfileID());
         if (list == null) {
-            listPerProfile.put(ProfileTracker.getCurrentProfileID(), new LinkedHashMap<>());
+            listPerProfile.put(ProfileTracker.getCurrentProfileID(), new ArrayList<>());
             list = listPerProfile.get(ProfileTracker.getCurrentProfileID());
         }
         return list;
@@ -80,11 +85,11 @@ public class SackTracker {
             JsonObject root = new JsonObject();
             listPerProfile.forEach((profileID, trackerList) -> {
                 JsonObject trackData = new JsonObject();
-                trackerList.forEach((item, goal) -> {
+                trackerList.forEach(item -> {
                     JsonObject value = new JsonObject();
-                    value.addProperty("goal", goal);
+                    value.addProperty("goal", item.goalAmount);
                     Sacks.SackItem sackItem =
-                            Sacks.getSackMapFromProfile(profileID).get(item);
+                            Sacks.getSackMapFromProfile(profileID).get(item.itemName);
                     if (sackItem != null) {
                         value.addProperty("stock", sackItem.amount());
                         value.addProperty("id", sackItem.id());
@@ -100,7 +105,7 @@ public class SackTracker {
                         value.addProperty("id", "?");
                         value.addProperty("color", Theme.COLOR_WHITE);
                     }
-                    trackData.add(item, value);
+                    trackData.add(item.itemName, value);
                 });
                 root.add(profileID, trackData);
             });
@@ -123,10 +128,11 @@ public class SackTracker {
             JsonObject root = JsonParser.parseString(contents).getAsJsonObject();
             for (String profile : root.keySet()) {
                 JsonObject trackedItems = root.get(profile).getAsJsonObject();
-                LinkedHashMap<String, Integer> map = new LinkedHashMap<>();
+                List<SackTrackerEntry> list = new ArrayList<>();
                 for (String item : trackedItems.keySet()) {
                     JsonObject goalAndAmount = trackedItems.get(item).getAsJsonObject();
-                    map.put(item, goalAndAmount.get("goal").getAsInt());
+                    list.add(
+                            new SackTrackerEntry(item, goalAndAmount.get("goal").getAsInt()));
                     Sacks.SackItem sackItem = new Sacks.SackItem(
                             Component.literal(item)
                                     .withColor(goalAndAmount.get("color").getAsInt()),
@@ -136,7 +142,7 @@ public class SackTracker {
                         Sacks.getSackMapFromProfile(profile).put(item, sackItem);
                     }
                 }
-                listPerProfile.put(profile, map);
+                listPerProfile.put(profile, list);
             }
         } catch (Exception e) {
             LOGGER.error("Exception when trying to load Sack Tracker data", e);

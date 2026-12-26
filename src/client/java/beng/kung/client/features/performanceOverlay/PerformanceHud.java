@@ -32,7 +32,7 @@ public class PerformanceHud extends KungHudElement {
 
     /// @param graphics
     @Override
-    public void draw(GuiGraphicsExtractor graphics) {
+    public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         fetchPerformanceData();
         MutableComponent text = getText();
         graphics.text(Minecraft.getInstance().font, text, 0, 0, Theme.COLOR_WHITE);

@@ -1,18 +1,15 @@
 package beng.kung.client.features.sackTracker;
 
 import beng.kung.client.config.KungConfig;
-import beng.kung.client.player.Sacks;
 import beng.kung.client.ui.KungHudElement;
 import beng.kung.client.ui.Theme;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 
 public class SackTrackerHud extends KungHudElement {
 
@@ -22,7 +19,7 @@ public class SackTrackerHud extends KungHudElement {
 
     /// @param graphics
     @Override
-    public void draw(GuiGraphicsExtractor graphics) {
+    public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!SackTracker.getTrackedItems().isEmpty()) {
             graphics.text(
                     Minecraft.getInstance().font,
@@ -33,48 +30,18 @@ public class SackTrackerHud extends KungHudElement {
                     0,
                     Theme.COLOR_WHITE);
         }
-        int entry = 1;
-        for (Component component : getDisplayedText()) {
-            graphics.text(
-                    Minecraft.getInstance().font,
-                    component,
-                    4,
-                    entry * Minecraft.getInstance().font.lineHeight,
-                    Theme.COLOR_WHITE);
-            entry++;
+        int counter = 1;
+        for (SackTrackerEntry entry : SackTracker.getTrackedItems()) {
+            entry.draw(graphics, 4, counter * Minecraft.getInstance().font.lineHeight, mouseX, mouseY);
+            counter++;
         }
     }
 
     private List<Component> getDisplayedText() {
         List<Component> itemList = new ArrayList<>();
-        LinkedHashMap<String, Integer> trackedItems = SackTracker.getTrackedItems();
-        trackedItems.forEach((name, goal) -> {
-            Sacks.SackItem item = Sacks.getSackMap().get(name);
-            MutableComponent itemName = Component.empty();
-            if (item != null) {
-                itemName.append(item.name());
-                itemName.append(Component.literal(": "));
-                int col = 0;
-                String stock = String.format(Locale.ROOT, "%,d", item.amount());
-                if (goal > -1) {
-                    stock += "/" + String.format(Locale.ROOT, "%,d", goal);
-                    if (item.amount() >= goal) {
-                        col = Theme.COLOR_GREEN;
-                    } else if (item.amount() > 0) {
-                        col = Theme.COLOR_ORANGE;
-                    } else {
-                        col = Theme.COLOR_GREY;
-                    }
-                } else {
-                    col = Theme.COLOR_WHITE;
-                }
-                itemName.append(Component.literal(stock).withColor(col));
-            } else {
-                itemName.append(Component.literal(name));
-                itemName.append(Component.literal(": "));
-                itemName.append(Component.literal("?").withColor(Theme.COLOR_GREY));
-            }
-            itemList.add(itemName);
+        List<SackTrackerEntry> trackedItems = SackTracker.getTrackedItems();
+        trackedItems.forEach(entry -> {
+            itemList.add(entry.getDisplayText());
         });
         return itemList;
     }
@@ -105,5 +72,20 @@ public class SackTrackerHud extends KungHudElement {
             entries++;
         }
         return Minecraft.getInstance().font.lineHeight * entries;
+    }
+
+    /// @param event
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event) {
+        super.mouseClicked(event);
+        boolean used = false;
+        for (SackTrackerEntry entry : SackTracker.getTrackedItems()) {
+            if (entry.mouseClicked(event.x() - posX.getValue(), event.y() - posY.getValue())) {
+                used = true;
+                break;
+            }
+        }
+
+        return used;
     }
 }

@@ -22,7 +22,7 @@ public class ChatChannelOverlay extends KungHudElement {
     }
 
     @Override
-    public void draw(GuiGraphicsExtractor graphics) {
+    public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         MutableComponent textComponent = getTextComponent();
         graphics.text(
                 Minecraft.getInstance().font,

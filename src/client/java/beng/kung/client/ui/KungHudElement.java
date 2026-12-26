@@ -3,6 +3,7 @@ package beng.kung.client.ui;
 import beng.kung.client.config.NumberSetting;
 import beng.kung.client.config.ToggleSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Matrix3x2fStack;
 
 public abstract class KungHudElement {
@@ -25,7 +26,7 @@ public abstract class KungHudElement {
         this.showInInventory = showInInventory;
     }
 
-    public abstract void draw(GuiGraphicsExtractor graphics);
+    public abstract void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
     public abstract boolean isVisible();
 
@@ -37,11 +38,11 @@ public abstract class KungHudElement {
 
     public abstract int getHeight();
 
-    public void drawTranslated(GuiGraphicsExtractor graphics) {
+    public void drawTranslated(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Matrix3x2fStack matrix = graphics.pose();
         matrix.pushMatrix();
         matrix.translate(getPosX(), getPosY());
-        draw(graphics);
+        draw(graphics, mouseX - getPosX(), mouseY - getPosY());
         matrix.popMatrix();
     }
 
@@ -73,5 +74,9 @@ public abstract class KungHudElement {
 
     public void setPosY(int newY) {
         posY.setValue(newY);
+    }
+
+    public boolean mouseClicked(MouseButtonEvent event) {
+        return false;
     }
 }

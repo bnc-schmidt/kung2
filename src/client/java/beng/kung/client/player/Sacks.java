@@ -64,7 +64,6 @@ public class Sacks {
                                                                     .replace("Amount: ", "")
                                                                     .split("/")[0]
                                                                     .replace(",", ""))));
-                                    LOGGER.info("test");
                                     break;
                                 } else if (line.getString().startsWith("Stored: ")) {
                                     CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
