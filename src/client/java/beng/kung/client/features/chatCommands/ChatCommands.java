@@ -5,6 +5,7 @@ import beng.kung.client.KungChatter;
 import beng.kung.client.KungClient;
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.player.ProfileData;
+import beng.kung.client.util.TextHelper;
 import com.google.gson.JsonObject;
 import java.time.Instant;
 import java.util.*;
@@ -12,6 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,24 +24,16 @@ public class ChatCommands {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (KungConfig.CHAT_COMMANDS.isActivated()) {
                 try {
-                    String cleanMsg = message.getString();
-                    cleanMsg = cleanMsg.replaceAll("§.", "");
-                    // Filters the timestamp from Chat Patches which can be either [hh:mm:ss] or
-                    // [hh:mm] at
-                    // the start of a line
-                    cleanMsg = cleanMsg.replaceAll("^\\[\\d{1,2}:\\d{2}(:\\d{2})?]\\s*", "");
+                    String cleanMsg = TextHelper.cleanMessage(message.getString());
                     String[] parts = cleanMsg.split(":", 2);
                     if (parts.length > 1) {
                         if (parts[1].startsWith(" !")) {
                             parts[1] = parts[1].replaceFirst(" !", "");
                             String source = parts[0];
                             String cmd = parts[1];
-                            Channel channel = extractChannel(source);
-                            if (channel != null) {
-                                KungClient.EXECUTOR.execute(() -> {
-                                    executeCommand(cmd, source, channel);
-                                });
-                            }
+                            KungClient.EXECUTOR.execute(() -> {
+                                executeCommand(cmd, source, TextHelper.getChannel(cleanMsg));
+                            });
                         }
                     }
                 } catch (Exception e) {
@@ -70,24 +64,15 @@ public class ChatCommands {
                 flagArray[0] = flagArray[0].replaceFirst("-", "");
             }
             flags = extractValidFlags(flagArray);
-            String[] leftOfColon = source.split(" ");
-            String sender = leftOfColon[leftOfColon.length - 1];
-            if (sender.startsWith("[")) {
-                flags.putIfAbsent("player_name", leftOfColon[leftOfColon.length - 2]);
-            } else {
-                flags.putIfAbsent("player_name", sender);
-            }
+            String sender = getSender(source);
+            flags.putIfAbsent("player_name", sender);
         }
         if (channel == Channel.DM) {
             String[] parts = source.split(" ");
             recipient = parts[parts.length - 1] + " ";
         }
         if (target == null) {
-            String[] leftOfColon = source.split(" ");
-            target = leftOfColon[leftOfColon.length - 1];
-            if (target.startsWith("[")) {
-                target = leftOfColon[leftOfColon.length - 2];
-            }
+            target = getSender(source);
         }
 
         Matcher match = levelKeywordPattern.matcher(keyword);
@@ -190,6 +175,27 @@ public class ChatCommands {
         }
     }
 
+    private String getSender(String source) {
+        // Guild > [MVP+] PyroKeqing [520]: ive been on
+        // \_____________________________/
+
+        // Party > ♲ [MVP+] Beng114: test
+        // \______________________/
+
+        // To [MVP+] yrkuna: test
+        // \______________/
+
+        String[] pieces = source.split(" ");
+        if (source.startsWith("To ")) {
+            return Minecraft.getInstance().getUser().getName();
+        }
+        if (pieces[pieces.length - 1].startsWith("[")) {
+            return pieces[pieces.length - 2];
+        } else {
+            return pieces[pieces.length - 1];
+        }
+    }
+
     private Map<String, String> extractValidFlags(String[] flagArray) {
         Map<String, String> flags = new java.util.HashMap<>(Map.of());
         for (String flag : flagArray) {
@@ -215,38 +221,6 @@ public class ChatCommands {
             }
         }
         return flags;
-    }
-
-    public Channel extractChannel(String source) {
-        int channelType = 0;
-        if (source.startsWith("Guild > ")) {
-            channelType = 1;
-        } else if (source.startsWith("Party >")) {
-            channelType = 2;
-        } else if (source.startsWith("From ") || source.startsWith("To ")) {
-            channelType = 3;
-        } else if (source.startsWith("Co-op > ")) {
-            channelType = 4;
-        } else if (source.startsWith("Officer > ")) {
-            channelType = 5;
-        }
-        switch (channelType) {
-            case 0:
-                return Channel.ALL;
-            case 1:
-                return Channel.GUILD;
-            case 2:
-                return Channel.PARTY;
-            case 3:
-                return Channel.DM;
-            case 4:
-                return Channel.COOP;
-            case 5:
-                return Channel.OFFICER;
-            default:
-                LOGGER.info("No source channel found");
-                return null;
-        }
     }
 
     public void kungVersionCommand(Channel channel, String recipient) {
@@ -377,7 +351,7 @@ public class ChatCommands {
         }
         String floor = flags.getOrDefault("floor", "m7");
         double runs = ProfileData.runsNeededForClassLevel(profile, className, level, floor);
-        response += target + " needs " + runs + " " + floor + " runs for "
+        response += target + " needs " + (int) Math.ceil(runs) + " " + floor + " runs for "
                 + ((className.equals("archer"))
                         ? "Arch"
                         : (className.equals("berserk"))
