@@ -48,7 +48,8 @@ public enum Warp {
     BACKWATER_BAYOU("backwater", "bayou"),
     LOTUS_ATOLL("lotus"),
     RIFT("rift"),
-    JERRYS_WORKSHOP("jerry", "winter");
+    JERRYS_WORKSHOP("jerry", "winter"),
+    RESTLESS_CAVE("restless");
 
     private String[] aliases;
 
