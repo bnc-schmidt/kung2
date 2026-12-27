@@ -83,6 +83,7 @@ public class Sacks {
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (TextHelper.cleanMessage(message.getString()).startsWith("[Sacks]")) {
+                HashMap<String, Integer> changedAmounts = new HashMap<>();
                 List<Component> messageContents = message.toFlatList();
                 boolean added = false;
                 boolean removed = false;
@@ -115,12 +116,18 @@ public class Sacks {
                                 item = item.substring(item.indexOf(" ", 4) + 1) + "s";
                             }
                             if (getSackMap().containsKey(item)) {
-                                changeItemAmount(item, getSackMap().get(item).amount() + amount);
-                                SackTracker.saveTrackedItems();
+                                if (changedAmounts.containsKey(item)) {
+                                    changedAmounts.put(item, changedAmounts.get(item) + amount);
+                                } else {
+                                    changedAmounts.put(
+                                            item, getSackMap().get(item).amount() + amount);
+                                }
                             }
                         }
                     }
                 }
+                changedAmounts.forEach(Sacks::changeItemAmount);
+                SackTracker.saveTrackedItems();
             }
         });
         InstanceTracker.register(Sacks::fetchSackApiData);
@@ -199,7 +206,7 @@ public class Sacks {
                     if (KungConfig.SACK_TRACKER_TITLE.isActivated()) {
                         MutableComponent title = Component.empty();
                         title.append(oldItem.name);
-                        title.append(" completed!").withColor(Theme.COLOR_GREEN).withStyle(ChatFormatting.BOLD);
+                        title.append(" done!").withColor(Theme.COLOR_GREEN).withStyle(ChatFormatting.BOLD);
                         Minecraft.getInstance().gui.hud.setTimes(10, 30, 20);
                         Minecraft.getInstance().gui.hud.setTitle(title);
                     }
