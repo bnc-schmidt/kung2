@@ -9,6 +9,7 @@ import beng.kung.client.features.sackTracker.SackTrackerEntry;
 import beng.kung.client.ui.Theme;
 import beng.kung.client.util.JsonHelper;
 import beng.kung.client.util.TextHelper;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.util.HashMap;
@@ -173,14 +174,12 @@ public class Sacks {
                         String itemID = itemHoverName
                                 .substring(0, itemHoverName.indexOf(" "))
                                 .toUpperCase();
-                        amount += lastApiResponse
-                                        .get("ROUGH_" + itemID + "_GEM")
-                                        .getAsInt()
-                                + lastApiResponse
-                                                .get("FLAWED_" + itemID + "_GEM")
-                                                .getAsInt()
-                                        * 80
-                                + lastApiResponse.get("FINE_" + itemID + "_GEM").getAsInt() * 6400;
+                        JsonElement rough = lastApiResponse.get("ROUGH_" + itemID + "_GEM");
+                        JsonElement flawd = lastApiResponse.get("FLAWED_" + itemID + "_GEM");
+                        JsonElement finee = lastApiResponse.get("FINE_" + itemID + "_GEM");
+                        if (rough != null) amount += rough.getAsInt();
+                        if (flawd != null) amount += flawd.getAsInt() * 80;
+                        if (finee != null) amount += finee.getAsInt() * 6400;
                         changeItemAmount(itemHoverName, amount, profileID);
                     } else if (lastApiResponse.get(sackItem.id) != null) {
                         changeItemAmount(
