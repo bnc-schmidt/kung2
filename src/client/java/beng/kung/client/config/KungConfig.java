@@ -73,12 +73,9 @@ public class KungConfig {
     public static final Feature RAG_TIMER = new Feature("Rag Timer");
     public static final NumberSetting RAG_TIMER_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting RAG_TIMER_POS_Y = new NumberSetting("y", 0, -200, 2000);
+    public static final Feature CHAT_EMOTES = new Feature("Chat Emotes");
 
     public static void init() {
-        // CATEGORY
-        // FEATURE
-        // SETTINGS
-        // SUB SETTINGS
         categories.add(new Category("Dungeons"));
         categories.add(new Category("Foraging"));
         categories.add(new Category("Farming"));
@@ -133,7 +130,8 @@ public class KungConfig {
                         .add(SACK_TRACKER_POS_Y)
                         .add(SACK_TRACKER_TITLE.setActivated(true))
                         .add(SACK_TRACKER_SOUND.setActivated(true)))
-                .add(RAG_TIMER.add(RAG_TIMER_POS_X).add(RAG_TIMER_POS_Y)));
+                .add(RAG_TIMER.add(RAG_TIMER_POS_X).add(RAG_TIMER_POS_Y))
+                .add(CHAT_EMOTES));
         load();
     }
 

@@ -6,6 +6,7 @@ import beng.kung.client.features.chatChannels.ChatChannelReader;
 import beng.kung.client.features.chatChannels.ChatChannelTabs;
 import beng.kung.client.features.chatChannels.ChatChannelTabsOverlay;
 import beng.kung.client.features.chatCommands.ChatCommands;
+import beng.kung.client.features.chatEmotes.ChatEmotes;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
 import beng.kung.client.features.peekChat.PeekChat;
@@ -56,5 +57,6 @@ public class KungClient implements ClientModInitializer {
         SackTracker.init();
         InstanceTracker.init();
         RagTimer.init();
+        ChatEmotes.init();
     }
 }
