@@ -2,7 +2,6 @@ package beng.kung.client;
 
 import beng.kung.Kung;
 import beng.kung.client.config.KungConfig;
-import beng.kung.client.features.chatChannels.ChatChannelOverlay;
 import beng.kung.client.features.chatChannels.ChatChannelReader;
 import beng.kung.client.features.chatChannels.ChatChannelTabs;
 import beng.kung.client.features.chatChannels.ChatChannelTabsOverlay;
@@ -10,10 +9,9 @@ import beng.kung.client.features.chatCommands.ChatCommands;
 import beng.kung.client.features.chatShortcuts.ChatShortcuts;
 import beng.kung.client.features.kungCommands.KungCommands;
 import beng.kung.client.features.peekChat.PeekChat;
-import beng.kung.client.features.performanceOverlay.PerformanceHud;
 import beng.kung.client.features.performanceOverlay.PerformanceTracker;
+import beng.kung.client.features.ragTimer.RagTimer;
 import beng.kung.client.features.sackTracker.SackTracker;
-import beng.kung.client.features.sackTracker.SackTrackerHud;
 import beng.kung.client.player.ProfileTracker;
 import beng.kung.client.player.Sacks;
 import beng.kung.client.ui.KungHudElementRegistry;
@@ -38,8 +36,6 @@ public class KungClient implements ClientModInitializer {
     });
     public static final HttpClient CLIENT = HttpClient.newHttpClient();
 
-    private int clientTicks;
-
     @Override
     public void onInitializeClient() {
         CATEGORY = KeyMapping.Category.register(Kung.id("kung_keybinds"));
@@ -55,12 +51,10 @@ public class KungClient implements ClientModInitializer {
         ChatChannelTabs.init();
         ChatChannelTabsOverlay.init();
         KungHudElementRegistry.init();
-        KungHudElementRegistry.register(new ChatChannelOverlay());
-        KungHudElementRegistry.register(new PerformanceHud());
-        KungHudElementRegistry.register(new SackTrackerHud());
         PerformanceTracker.init();
         Sacks.init();
         SackTracker.init();
         InstanceTracker.init();
+        RagTimer.init();
     }
 }

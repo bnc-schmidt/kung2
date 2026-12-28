@@ -7,6 +7,7 @@ import beng.kung.client.config.KungConfig;
 import beng.kung.client.features.sackTracker.SackTracker;
 import beng.kung.client.features.sackTracker.SackTrackerEntry;
 import beng.kung.client.ui.Theme;
+import beng.kung.client.util.ItemHelper;
 import beng.kung.client.util.JsonHelper;
 import beng.kung.client.util.TextHelper;
 import com.google.gson.JsonElement;
@@ -21,14 +22,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,32 +47,17 @@ public class Sacks {
                         && !container.getTitle().getString().equals("Sack of Sacks")) {
                     ScreenEvents.afterTick(container).register(screen1 -> {
                         for (Slot slot : container.getMenu().slots) {
-                            ItemLore lore = slot.getItem().get(DataComponents.LORE);
-                            if (lore == null) {
-                                continue;
-                            }
-                            List<Component> lines = lore.lines();
-                            for (Component line : lines) {
-                                if (line.getString().trim().startsWith("Amount: ")
-                                        || line.getString().startsWith("Stored: ")) {
-                                    CustomData customData = slot.getItem().get(DataComponents.CUSTOM_DATA);
-                                    Component name = slot.getItem().getHoverName();
-                                    String id = customData != null
-                                            ? customData.copyTag().getStringOr("id", "")
-                                            : "";
-                                    String amountString = line.getString()
-                                            .trim()
-                                            .replace("Amount: ", "")
-                                            .replace("Stored: ", "")
-                                            .split("/")[0]
-                                            .replace(",", "");
-                                    int amount = Integer.parseInt(amountString);
-                                    if (getSackMap().containsKey(name.getString())) {
-                                        changeItemAmount(name.getString(), amount);
-                                    } else {
-                                        getSackMap().put(name.getString(), new SackItem(name, id, amount));
-                                    }
-                                    break;
+                            ItemStack item = slot.getItem();
+                            List<String> loreResults = ItemHelper.getFromLore(item, "Amount: ", "Stored: ");
+                            Component name = item.getHoverName();
+                            String id = ItemHelper.getItemID(item);
+                            if (!loreResults.isEmpty()) {
+                                int amount = Integer.parseInt(
+                                        loreResults.getFirst().split("/")[0].replace(",", ""));
+                                if (getSackMap().containsKey(name.getString())) {
+                                    changeItemAmount(name.getString(), amount);
+                                } else {
+                                    getSackMap().put(name.getString(), new SackItem(name, id, amount));
                                 }
                             }
                         }

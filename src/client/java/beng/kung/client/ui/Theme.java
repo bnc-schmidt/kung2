@@ -22,6 +22,10 @@ public class Theme {
     public static final int COLOR_DARK_GREY_TRANSPARENT_HOVERED = 0xCC3A4960;
     public static final int COLOR_BLACK_TRANSPARENT = 0x60000000;
 
+    public static final int COLOR_RAG_BACKGROUND = 0x99111318;
+    public static final int COLOR_RAG_BAR = 0xFF343A44;
+    public static final int COLOR_RAG_BAR_OUTLINE = 0xFF101318;
+
     public static final int COLOR_PARTY = 0xFF459BFF;
     public static final int COLOR_GUILD = 0xFF55D655;
     public static final int COLOR_OFFICER = 0xFF00AAAA;

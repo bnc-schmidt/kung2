@@ -2,6 +2,10 @@ package beng.kung.client.ui;
 
 import static net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore;
 
+import beng.kung.client.features.chatChannels.ChatChannelOverlay;
+import beng.kung.client.features.performanceOverlay.PerformanceHud;
+import beng.kung.client.features.ragTimer.RagTimerHud;
+import beng.kung.client.features.sackTracker.SackTrackerHud;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -63,6 +67,11 @@ public class KungHudElementRegistry {
                 });
             }
         });
+
+        register(new ChatChannelOverlay());
+        register(new PerformanceHud());
+        register(new SackTrackerHud());
+        register(new RagTimerHud());
     }
 
     public static List<KungHudElement> getRegisteredHudElements() {
