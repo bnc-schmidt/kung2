@@ -2,6 +2,7 @@ package beng.kung.client;
 
 import beng.kung.Kung;
 import beng.kung.client.config.KungConfig;
+import beng.kung.client.features.foraging.BeaconSolver;
 import beng.kung.client.features.mining.mineshaftFinder.MineshaftFinder;
 import beng.kung.client.features.util.chatChannels.ChatChannelReader;
 import beng.kung.client.features.util.chatChannels.ChatChannelTabs;
@@ -60,5 +61,6 @@ public class KungClient implements ClientModInitializer {
         RagTimer.init();
         ChatEmotes.init();
         MineshaftFinder.init();
+        BeaconSolver.init();
     }
 }

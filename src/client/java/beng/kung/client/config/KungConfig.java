@@ -27,7 +27,6 @@ public class KungConfig {
         ChatChannelTabs.switchChannel(ChatChannelTabs.getSelectedChannel());
     };
 
-    // <editor-fold desc="Chat Commands">
     public static final Feature CHAT_COMMANDS = new Feature("Chat Commands");
     public static final CommandSetting CMD_KUNG = new CommandSetting("!kung");
     public static final CommandSetting CMD_BESTIARY = new CommandSetting("!be");
@@ -40,14 +39,10 @@ public class KungConfig {
     public static final CommandSetting JERRY = new CommandSetting("Jerry");
     public static final CommandSetting DERPY = new CommandSetting("Derpy");
     public static final CommandSetting SCORP = new CommandSetting("Scorpius");
-    // </editor-fold>
     public static final Feature COMMAND_SHORTCUTS = new Feature("Command Shortcuts");
-    // <editor-fold desc="Peek Chat">
     public static final Feature PEEK_CHAT = new Feature("Peek Chat");
     public static final KeybindSetting KEYBIND_PEEK_CHAT = new KeybindSetting("Peek Chat", PeekChat.PEEK_CHAT_KEYBIND);
     public static final NumberSetting SCROLL_DISTANCE = new NumberSetting("Scroll distance", 1, 1, 20, true);
-    // </editor-fold>
-    // <editor-fold desc="Chat Channels">
     public static final Feature CHAT_CHANNELS = new Feature("Chat Channels", updateChatFilter);
     public static final GroupSetting CHAT_CHANNEL_OVERLAY = new GroupSetting("Chat Channel Overlay", true);
     public static final NumberSetting CHAT_CHANNEL_OVERLAY_POS_X = new NumberSetting("x", 0, -200, 2000, true);
@@ -58,8 +53,6 @@ public class KungConfig {
     public static final ToggleSetting ALL_CHAT_SHOWS_DM = new ToggleSetting("DM", updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_COOP = new ToggleSetting("Co-op", updateChatFilter);
     public static final ToggleSetting ALL_CHAT_SHOWS_OFFICER = new ToggleSetting("Officer", updateChatFilter);
-    // </editor-fold>
-    // <editor-fold desc="Performance Hud">
     public static final Feature PERFORMANCE_HUD = new Feature("Performance Hud");
     public static final NumberSetting PERFORMANCE_HUD_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting PERFORMANCE_HUD_POS_Y = new NumberSetting("y", 0, -200, 2000);
@@ -72,28 +65,24 @@ public class KungConfig {
     public static final ToggleSetting GRAPH_PING = new ToggleSetting("Graph Ping");
     public static final NumberSetting PERFORMANCE_REFRESH_RATE =
             new NumberSetting("Refresh Rate (ticks)", 5, 1, 20, true);
-    // </editor-fold>
-    // <editor-fold desc="Sack Tracker">
     public static final Feature SACK_TRACKER = new Feature("Sack Tracker");
     public static final NumberSetting SACK_TRACKER_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting SACK_TRACKER_POS_Y = new NumberSetting("y", 0, -200, 2000);
     public static final ToggleSetting SACK_TRACKER_TITLE = new ToggleSetting("Title on goal completed");
     public static final ToggleSetting SACK_TRACKER_SOUND = new ToggleSetting("Sound on goal completed");
-    // </editor-fold>
-    // <editor-fold desc="Rag Timer">
     public static final Feature RAG_TIMER = new Feature("Rag Timer");
     public static final NumberSetting RAG_TIMER_POS_X = new NumberSetting("x", 0, -200, 2000);
     public static final NumberSetting RAG_TIMER_POS_Y = new NumberSetting("y", 0, -200, 2000);
-    // </editor-fold>
     public static final Feature CHAT_EMOTES = new Feature("Chat Emotes");
-    // <editor-fold desc="Mineshaft Finder">
-    public static final Feature MINESHAFT_FINDER = new Feature("Mineshaft Finder");
-    // </editor-fold>
     public static final Feature DONT_SNAP_MOUSE_ON_TAB_OUT = new Feature("Stop mouse recenter on alt+tab");
+
+    public static final Feature MINESHAFT_FINDER = new Feature("Mineshaft Finder");
+
+    public static final Feature BEACON_SOLVER = new Feature("Beacon Solver");
 
     public static void init() {
         categories.add(new Category("Dungeons"));
-        categories.add(new Category("Foraging"));
+        categories.add(new Category("Foraging").add(BEACON_SOLVER));
         categories.add(new Category("Farming"));
         categories.add(new Category("Combat"));
         categories.add(new Category("Mining").add(MINESHAFT_FINDER));

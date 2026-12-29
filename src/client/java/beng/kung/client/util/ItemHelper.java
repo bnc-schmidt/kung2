@@ -39,4 +39,21 @@ public class ItemHelper {
         }
         return results;
     }
+
+    public static String getFromLore(ItemStack item, String target) {
+        if (item == null) {
+            return "";
+        }
+        ItemLore lore = item.get(DataComponents.LORE);
+        if (lore == null) {
+            return "";
+        }
+        List<Component> lines = lore.lines();
+        for (Component line : lines) {
+            if (line.getString().trim().startsWith(target)) {
+                return line.getString().trim().replace(target, "");
+            }
+        }
+        return "";
+    }
 }

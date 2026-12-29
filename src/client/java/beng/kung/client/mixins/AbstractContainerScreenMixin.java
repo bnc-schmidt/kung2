@@ -9,4 +9,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface AbstractContainerScreenMixin {
     @Accessor("hoveredSlot")
     public Slot getHoveredSlot();
+
+    @Accessor("leftPos")
+    public int leftPos();
+
+    @Accessor("topPos")
+    public int topPos();
 }
