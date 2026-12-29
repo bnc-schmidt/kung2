@@ -1,7 +1,7 @@
 package beng.kung.client.mixins;
 
 import beng.kung.client.ServerTicks;
-import beng.kung.client.features.performanceOverlay.PerformanceTracker;
+import beng.kung.client.features.util.performanceOverlay.PerformanceTracker;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;

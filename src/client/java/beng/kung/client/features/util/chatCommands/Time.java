@@ -1,4 +1,4 @@
-package beng.kung.client.features.chatCommands;
+package beng.kung.client.features.util.chatCommands;
 
 import java.time.Duration;
 import java.time.Instant;

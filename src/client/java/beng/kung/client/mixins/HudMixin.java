@@ -1,6 +1,6 @@
 package beng.kung.client.mixins;
 
-import beng.kung.client.features.peekChat.PeekChat;
+import beng.kung.client.features.util.peekChat.PeekChat;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.spongepowered.asm.mixin.Mixin;

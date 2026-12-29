@@ -1,4 +1,4 @@
-package beng.kung.client.features.ragTimer;
+package beng.kung.client.features.util.ragTimer;
 
 import beng.kung.client.ServerTicks;
 import beng.kung.client.config.KungConfig;

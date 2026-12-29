@@ -1,4 +1,4 @@
-package beng.kung.client.features.chatChannels;
+package beng.kung.client.features.util.chatChannels;
 
 import beng.kung.client.Channel;
 import beng.kung.client.config.KungConfig;

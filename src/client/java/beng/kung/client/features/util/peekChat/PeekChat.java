@@ -1,4 +1,4 @@
-package beng.kung.client.features.peekChat;
+package beng.kung.client.features.util.peekChat;
 
 import beng.kung.client.KungClient;
 import beng.kung.client.config.KungConfig;

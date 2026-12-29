@@ -1,4 +1,4 @@
-package beng.kung.client.features.kungCommands;
+package beng.kung.client.features.util.kungCommands;
 
 import beng.kung.client.ui.HudEditor;
 import beng.kung.client.ui.KungMenu;

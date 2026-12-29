@@ -1,4 +1,4 @@
-package beng.kung.client.features.performanceOverlay;
+package beng.kung.client.features.util.performanceOverlay;
 
 import beng.kung.client.config.KungConfig;
 import beng.kung.client.config.ToggleSetting;

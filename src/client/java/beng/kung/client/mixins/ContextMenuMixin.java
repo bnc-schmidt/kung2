@@ -1,6 +1,6 @@
 package beng.kung.client.mixins;
 
-import beng.kung.client.features.chatChannels.ChatChannelTabs;
+import beng.kung.client.features.util.chatChannels.ChatChannelTabs;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.ArrayList;
 import java.util.List;

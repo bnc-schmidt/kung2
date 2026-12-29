@@ -1,4 +1,4 @@
-package beng.kung.client.features.chatEmotes;
+package beng.kung.client.features.util.chatEmotes;
 
 import beng.kung.client.config.KungConfig;
 import java.util.HashMap;

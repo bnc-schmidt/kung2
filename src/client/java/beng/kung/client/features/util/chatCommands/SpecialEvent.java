@@ -1,4 +1,4 @@
-package beng.kung.client.features.chatCommands;
+package beng.kung.client.features.util.chatCommands;
 
 public enum SpecialEvent {
     YOTP("Year of the Pig", 12, 11, 1),

@@ -1,4 +1,4 @@
-package beng.kung.client.features.chatShortcuts;
+package beng.kung.client.features.util.chatShortcuts;
 
 import beng.kung.Warp;
 import beng.kung.client.config.KungConfig;

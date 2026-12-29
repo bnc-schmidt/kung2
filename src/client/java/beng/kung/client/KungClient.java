@@ -2,17 +2,18 @@ package beng.kung.client;
 
 import beng.kung.Kung;
 import beng.kung.client.config.KungConfig;
-import beng.kung.client.features.chatChannels.ChatChannelReader;
-import beng.kung.client.features.chatChannels.ChatChannelTabs;
-import beng.kung.client.features.chatChannels.ChatChannelTabsOverlay;
-import beng.kung.client.features.chatCommands.ChatCommands;
-import beng.kung.client.features.chatEmotes.ChatEmotes;
-import beng.kung.client.features.chatShortcuts.ChatShortcuts;
-import beng.kung.client.features.kungCommands.KungCommands;
-import beng.kung.client.features.peekChat.PeekChat;
-import beng.kung.client.features.performanceOverlay.PerformanceTracker;
-import beng.kung.client.features.ragTimer.RagTimer;
-import beng.kung.client.features.sackTracker.SackTracker;
+import beng.kung.client.features.mining.mineshaftFinder.MineshaftFinder;
+import beng.kung.client.features.util.chatChannels.ChatChannelReader;
+import beng.kung.client.features.util.chatChannels.ChatChannelTabs;
+import beng.kung.client.features.util.chatChannels.ChatChannelTabsOverlay;
+import beng.kung.client.features.util.chatCommands.ChatCommands;
+import beng.kung.client.features.util.chatEmotes.ChatEmotes;
+import beng.kung.client.features.util.chatShortcuts.ChatShortcuts;
+import beng.kung.client.features.util.kungCommands.KungCommands;
+import beng.kung.client.features.util.peekChat.PeekChat;
+import beng.kung.client.features.util.performanceOverlay.PerformanceTracker;
+import beng.kung.client.features.util.ragTimer.RagTimer;
+import beng.kung.client.features.util.sackTracker.SackTracker;
 import beng.kung.client.player.ProfileTracker;
 import beng.kung.client.player.Sacks;
 import beng.kung.client.ui.KungHudElementRegistry;
@@ -58,5 +59,6 @@ public class KungClient implements ClientModInitializer {
         InstanceTracker.init();
         RagTimer.init();
         ChatEmotes.init();
+        MineshaftFinder.init();
     }
 }
