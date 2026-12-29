@@ -5,6 +5,7 @@ import beng.kung.client.mixins.AbstractContainerScreenMixin;
 import beng.kung.client.player.ProfileTracker;
 import beng.kung.client.player.Sacks;
 import beng.kung.client.ui.Theme;
+import beng.kung.client.util.ItemHelper;
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Files;
@@ -46,6 +47,19 @@ public class SackTracker {
                         if (Sacks.getSackMap()
                                 .containsKey(slot.getItem().getHoverName().getString())) {
                             toggleTracking(slot.getItem());
+                        } else {
+                            JsonObject apiResponse = Sacks.getLastApiResponse();
+                            String id = ItemHelper.getItemID(slot.getItem());
+                            if (apiResponse != null && apiResponse.has(id)) {
+                                Sacks.getSackMap()
+                                        .put(
+                                                slot.getItem().getHoverName().getString(),
+                                                new Sacks.SackItem(
+                                                        slot.getItem().getHoverName(),
+                                                        id,
+                                                        apiResponse.get(id).getAsInt()));
+                                toggleTracking(slot.getItem());
+                            }
                         }
                     }
                 });

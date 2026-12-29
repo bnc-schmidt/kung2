@@ -40,6 +40,10 @@ public class Sacks {
 
     private static JsonObject lastApiResponse = null;
 
+    public static JsonObject getLastApiResponse() {
+        return lastApiResponse;
+    }
+
     public static void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof AbstractContainerScreen<?> container) {
