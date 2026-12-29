@@ -8,6 +8,7 @@
 		"ChatComponentMixin",
 		"ContextMenuMixin",
 		"AbstractContainerScreenMixin",
+		"InputConstantsMixin",
 		"MouseHandlerMixin"
 	],
 	"injectors": {
