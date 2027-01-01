@@ -19,7 +19,7 @@ public class Kung implements ModInitializer {
         // However, some things (like resources) may still be uninitialized.
         // Proceed with mild caution.
 
-        LOGGER.info("Hello Fabric world!");
+        LOGGER.info("Kung Initialized!");
     }
 
     public static Identifier id(String path) {
